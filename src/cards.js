@@ -1,0 +1,269 @@
+const rallyCards = {
+  bee: { name: 'Scout Bee', art: '🐝', cost: 2, text: 'Summon a bee. Two bees become a Queen.', play: summonBee },
+  frost: { name: 'Frost Nova', art: '❄️', cost: 3, text: 'Freeze nearby enemies for 3s.', play: frostNova },
+  lightning: { name: 'Chain Lightning', art: '⚡', cost: 3, text: 'Hit 5 nearby foes. Double damage if frozen.', play: chainLightning },
+  heal: { name: 'Healing Rain', art: '💧', cost: 2, text: 'Restore 16% lantern light. Armor your guardian.', play: healingRain },
+  guardian: { name: 'Forest Guardian', art: '🐻', cost: 4, text: 'Summon a guardian to intercept nearby foes.', play: () => summonAlly('guardian', 14) },
+  wolves: { name: 'Wolf Pack', art: '🐺', cost: 5, text: 'Summon three wolves to attack nearby foes.', play: () => { for (let count = 0; count < 3; count++) summonAlly('wolf', 10) } },
+  mirror: { name: 'Mirror Magic', art: '🪞', cost: 3, text: 'Repeat the last card you played.', play: () => rallyCards[lastCard].play() },
+  egg: { name: 'Mystery Egg', art: '🥚', cost: 2, text: 'Hatches in 5s. Cast Fireburst to hatch a dragon.', play: () => summonAlly('egg', 5) },
+  fire: { name: 'Fireburst', art: '🔥', cost: 3, text: 'Burn nearby foes and hatch eggs into dragons.', play: fireburst },
+  dragon: { name: 'Baby Dragon', art: '🐉', cost: 6, text: 'Summon a dragon that hits up to 3 foes per volley.', play: () => summonAlly('dragon', 13) },
+};
+const draftPools = [
+  ['guardian', 'egg', 'bee', 'frost', 'lightning', 'heal'],
+  ['mirror', 'wolves', 'fire', 'egg', 'guardian', 'lightning', 'heal'],
+  ['dragon', 'wolves', 'mirror', 'fire', 'guardian'],
+];
+const hand = [], drawPile = [], discardPile = [], drafted = new Set();
+const manaMax = 6, manaPerSecond = 0.7;
+let mana = 3, lastCard = null;
+
+function shuffleCards(cards) {
+  for (let index = cards.length - 1; index > 0; index--) {
+    const pick = Math.floor(Math.random() * (index + 1));
+    [cards[index], cards[pick]] = [cards[pick], cards[index]];
+  }
+}
+
+function drawCard() {
+  if (!drawPile.length) {
+    drawPile.push(...discardPile.splice(0));
+    shuffleCards(drawPile);
+  }
+  return drawPile.shift();
+}
+
+function resetCards() {
+  mana = 3;
+  lastCard = null;
+  drafted.clear();
+  hand.splice(0, hand.length, 'bee', 'frost', 'lightning');
+  drawPile.splice(0, drawPile.length, 'heal', 'bee', 'frost', 'lightning', 'heal');
+  discardPile.length = 0;
+  renderHand();
+}
+
+function renderHand() {
+  for (const [slot, button] of [...$('hand').children].entries()) {
+    const key = hand[slot];
+    const card = rallyCards[key];
+    const shownName = key === 'mirror' && lastCard ? `Mirror · ${rallyCards[lastCard].name}` : card.name;
+    if (button.dataset.card === key && button.dataset.name === shownName) continue;
+    button.dataset.card = key;
+    button.dataset.name = shownName;
+    button.setAttribute('aria-label', `${shownName}, ${card.cost} mana. ${card.text}`);
+    button.innerHTML = `<span class="card-art" aria-hidden="true">${card.art}</span><span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
+  }
+  renderMana();
+}
+
+function renderMana() {
+  $('manaCount').textContent = `${Math.floor(mana)} / ${manaMax}`;
+  $('manaFill').style.width = `${100 * mana / manaMax}%`;
+  [...$('hand').children].forEach((button, slot) => {
+    const key = hand[slot];
+    button.setAttribute('aria-disabled', mana < rallyCards[key].cost || (key === 'mirror' && !lastCard));
+  });
+}
+
+function playCard(slot) {
+  if (mode !== 'run') return;
+  const key = hand[slot], card = rallyCards[key];
+  if (key === 'mirror' && !lastCard) {
+    say('Play another card before Mirror Magic.');
+    return;
+  }
+  if (mana < card.cost) {
+    say(`Need ${card.cost} mana for ${card.name}.`);
+    return;
+  }
+  mana -= card.cost;
+  hand[slot] = drawCard();
+  discardPile.push(key);
+  say(card.name);
+  card.play();
+  if (key !== 'mirror') lastCard = key;
+  renderHand();
+  noise(800, .15);
+}
+
+function makeAllyMark(color) {
+  const mark = new THREE.Group();
+  piece(mark, 'ring', color, 0, .06, 0, .48, .48, .48, Math.PI / 2, 0, 0, false);
+  return mark;
+}
+
+function cardAlly(kind) {
+  if (kind === 'bee' || kind === 'queen') {
+    const bee = character('bee');
+    bee.userData.kind = kind;
+    if (kind === 'queen') {
+      bee.scale.setScalar(1.45);
+      piece(bee, 'gem', '#ffdf5e', 0, 1.24, 0, .13, .19, .13, 0, 0, .3);
+    }
+    return bee;
+  }
+  const obj = new THREE.Group();
+  obj.userData.kind = kind;
+  world.add(obj);
+  if (kind === 'egg') {
+    piece(obj, 'orb', '#ffd99f', 0, .35, 0, .28, .38, .28);
+    obj.add(makeAllyMark('#ffd99f'));
+    return obj;
+  }
+  const guardian = kind === 'guardian', dragon = kind === 'dragon';
+  const tint = guardian ? '#995e43' : dragon ? '#66b088' : '#8999b0';
+  const scale = guardian ? 1.1 : dragon ? .92 : .64;
+  piece(obj, 'orb', tint, 0, .36, -.12, .34, .33, .43);
+  piece(obj, 'orb', tint, 0, .65, .20, .29, .25, .27);
+  piece(obj, 'orb', '#f3d0a0', 0, .58, .40, .14, .10, .09);
+  for (const side of [-1, 1]) {
+    piece(obj, 'cone', tint, side * .20, .92, .18, .10, guardian ? .20 : .32, .12, 0, 0, -side * .22);
+    piece(obj, 'orb', '#232e35', side * .11, .69, .414, .035, .04, .023, 0, 0, 0, false);
+    if (dragon) piece(obj, 'rock', '#d68462', side * .47, .62, -.19, .45, .08, .27, 0, 0, side * .45);
+  }
+  piece(obj, 'cone', tint, 0, .38, -.64, .14, .51, .14, -1.1);
+  obj.scale.setScalar(scale);
+  obj.add(makeAllyMark(tint));
+  return obj;
+}
+
+function summonAlly(kind, duration) {
+  const obj = cardAlly(kind);
+  obj.position.copy(kind === 'guardian' ? new THREE.Vector3(0, 0, 0) : avatar.position);
+  if (kind === 'guardian') obj.position.z = 1.65;
+  helpers.push({ obj, kind, time: duration, wait: .2, angle: helpers.length * 2.4, armor: false });
+  ring(obj.position, '#c6a9ff', 1.1, .4);
+}
+
+function summonBee() {
+  const scout = helpers.findIndex(ally => ally.kind === 'bee');
+  if (scout >= 0) {
+    removeItem(helpers, scout);
+    summonAlly('queen', 13);
+    say('Combo! Queen Bee');
+  } else {
+    summonAlly('bee', 12);
+  }
+}
+
+function frostNova() {
+  ring(avatar.position, '#a9eaff', 4.4, .5);
+  for (const foe of nearest(avatar.position, 4.4)) {
+    if (foe.shield) continue;
+    foe.freeze = 3;
+    if (!foe.iceMark) {
+      foe.iceMark = makeAllyMark('#a9eaff');
+      foe.obj.add(foe.iceMark);
+    }
+  }
+}
+
+function isFrozen(foe, dt) {
+  if (foe.freeze <= 0) return false;
+  foe.freeze -= dt;
+  if (foe.freeze <= 0) {
+    foe.obj.remove(foe.iceMark);
+    foe.iceMark = null;
+  }
+  return true;
+}
+
+function chainLightning() {
+  const targets = nearest(avatar.position, 5.2).slice(0, 5);
+  if (targets.some(foe => foe.freeze > 0)) say('Combo! Shatter');
+  ring(avatar.position, '#fff298', 5.2, .32);
+  for (const foe of targets) {
+    if (mode !== 'run') break;
+    ring(foe.obj.position, '#fff298', .75, .35);
+    damage(foe, foe.freeze > 0 ? 8 : 4);
+  }
+}
+
+function healingRain() {
+  life = Math.min(100, life + 16);
+  ring({ x: 0, z: 0 }, '#9ef5a3', 2.2, .55);
+  for (const ally of helpers) {
+    if (ally.kind !== 'guardian' || ally.armor) continue;
+    ally.armor = true;
+    ally.time += 5;
+    ally.obj.add(makeAllyMark('#b5f9bd'));
+    say('Combo! Armored Guardian');
+  }
+  hud();
+}
+
+function fireburst() {
+  ring(avatar.position, '#ff8251', 4.4, .5);
+  for (let index = helpers.length - 1; index >= 0; index--) {
+    if (helpers[index].kind !== 'egg') continue;
+    removeItem(helpers, index);
+    summonAlly('dragon', 13);
+    say('Combo! Baby Dragon');
+  }
+  for (const foe of nearest(avatar.position, 4.4)) {
+    if (mode !== 'run') break;
+    damage(foe, 5);
+  }
+}
+
+function stepAllies(dt) {
+  for (let index = helpers.length - 1; index >= 0; index--) {
+    const ally = helpers[index], pos = avatar.position;
+    ally.time -= dt;
+    if (ally.time <= 0) {
+      removeItem(helpers, index);
+      if (ally.kind === 'egg') summonAlly(Math.random() < .5 ? 'wolf' : 'bee', 10);
+      continue;
+    }
+    if (ally.kind === 'egg') continue;
+    if (ally.kind !== 'guardian') {
+      const orbit = ally.kind === 'wolf' ? 1.15 : .85;
+      const angle = ally.angle + elapsed * 2;
+      ally.obj.position.set(pos.x + orbit * Math.cos(angle), ally.kind === 'wolf' ? 0 : .2 + Math.sin(elapsed * 5) * .1, pos.z + orbit * Math.sin(angle));
+    }
+    ally.wait -= dt;
+    if (ally.wait > 0) continue;
+    const targets = nearest(ally.obj.position, ally.kind === 'wolf' ? 3 : 4.4);
+    if (!targets.length) continue;
+    const power = ally.kind === 'queen' || ally.kind === 'dragon' || ally.armor ? 2 : 1;
+    for (const foe of targets.slice(0, ally.kind === 'dragon' ? 3 : 1)) shoot(ally.obj.position, foe, power, '#ffe699');
+    ally.wait = ally.kind === 'dragon' ? .8 : .65;
+  }
+}
+
+function draft() {
+  setMode('pick');
+  choiceLeft = 9;
+  const pool = draftPools[phase].filter(key => !drafted.has(key));
+  shuffleCards(pool);
+  choiceSet = pool.slice(0, 3);
+  if (phase === 1 && drafted.has('egg') && !choiceSet.includes('fire')) choiceSet[0] = 'fire';
+  if (phase === 2 && !choiceSet.includes('dragon')) choiceSet[0] = 'dragon';
+  showDialog(`<h2 id="modalTitle">Add a card to your deck</h2><p>It joins your hand next wave. Auto-pick in <span id="autoPick">9</span>s.</p><div class="choices">${choiceSet.map(key => {
+    const card = rallyCards[key];
+    return `<button class="choice" data-pick="${key}"><span aria-hidden="true">${card.art}</span><span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
+  }).join('')}</div>`);
+  document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => equip(button.dataset.pick));
+  noise(930, .22);
+}
+
+function equip(key) {
+  if (mode !== 'pick' || !choiceSet.includes(key)) return;
+  drafted.add(key);
+  drawPile.unshift(hand.pop());
+  hand.push(key);
+  phase++;
+  timeLeft = waves[phase];
+  spawnWait = 1;
+  charge = 0;
+  mana = Math.max(mana, 3);
+  hideDialog();
+  setMode('run');
+  renderHand();
+  hud();
+  say(`${rallyCards[key].name} drawn · ${names[phase]}`);
+}
+
+[...$('hand').children].forEach((button, slot) => button.onclick = () => playCard(slot));
