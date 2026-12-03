@@ -2,7 +2,7 @@ const rallyCards = {
   bee: { name: 'Scout Bee', art: '🐝', cost: 2, text: 'Summon a bee. Two bees become a Queen.', play: summonBee },
   frost: { name: 'Frost Nova', art: '❄️', cost: 3, text: 'Freeze nearby enemies for 3s.', play: frostNova },
   lightning: { name: 'Chain Lightning', art: '⚡', cost: 3, text: 'Hit 5 nearby foes. Double damage if frozen.', play: chainLightning },
-  heal: { name: 'Healing Rain', art: '💧', cost: 2, text: 'Restore 16% lantern light. Armor your guardian.', play: healingRain },
+  heal: { name: 'Healing Rain', art: '💧', cost: 2, text: 'Heal 1 heart and 16% lantern light. Armor your guardian.', play: healingRain },
   guardian: { name: 'Forest Guardian', art: '🐻', cost: 4, text: 'Summon a guardian to intercept nearby foes.', play: () => summonAlly('guardian', 14) },
   wolves: { name: 'Wolf Pack', art: '🐺', cost: 5, text: 'Summon three wolves to attack nearby foes.', play: () => { for (let count = 0; count < 3; count++) summonAlly('wolf', 10) } },
   mirror: { name: 'Mirror Magic', art: '🪞', cost: 3, text: 'Repeat the last card you played.', play: () => rallyCards[lastCard].play() },
@@ -16,8 +16,10 @@ const draftPools = [
   ['dragon', 'wolves', 'mirror', 'fire', 'guardian'],
 ];
 const hand = [], drawPile = [], discardPile = [], drafted = new Set();
-const manaMax = 6, manaPerSecond = 0.7;
+const manaMax = 6, manaPerSecond = 0.35;
+const cardPreviewDuration = 3.5, cardFocusSpeed = 0.25, cardFocusCooldown = 7;
 let mana = 3, lastCard = null;
+let selectedCardSlot = null, cardPreviewLeft = 0, cardFocusRest = 0, cardFocusActive = false;
 
 function shuffleCards(cards) {
   for (let index = cards.length - 1; index > 0; index--) {
@@ -37,6 +39,8 @@ function drawCard() {
 function resetCards() {
   mana = 3;
   lastCard = null;
+  clearCardPreview();
+  cardFocusRest = 0;
   drafted.clear();
   hand.splice(0, hand.length, 'bee', 'frost', 'lightning');
   drawPile.splice(0, drawPile.length, 'heal', 'bee', 'frost', 'lightning', 'heal');
@@ -55,7 +59,45 @@ function renderHand() {
     button.setAttribute('aria-label', `${shownName}, ${card.cost} mana. ${card.text}`);
     button.innerHTML = `<span class="card-art" aria-hidden="true">${card.art}</span><span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
   }
+  const deckSize = hand.length + drawPile.length + discardPile.length;
+  $('openDeck').textContent = `Deck · ${deckSize}`;
+  $('openDeck').setAttribute('aria-label', `View deck, ${deckSize} cards`);
   renderMana();
+}
+
+function openDeck() {
+  if (mode !== 'run') return;
+  const groups = [
+    { label: 'In hand', cards: hand },
+    { label: 'To draw', cards: drawPile },
+    { label: 'Played', cards: discardPile },
+  ];
+  const deckSize = groups.reduce((total, group) => total + group.cards.length, 0);
+  const rows = Object.entries(rallyCards).flatMap(([key, card]) => {
+    const locations = groups.map(group => ({
+      label: group.label,
+      count: group.cards.filter(cardKey => cardKey === key).length,
+    }));
+    const copies = locations.reduce((total, location) => total + location.count, 0);
+    if (copies === 0) return [];
+    const summary = locations.filter(location => location.count > 0)
+      .map(location => `${location.label} ×${location.count}`).join(' · ');
+    return `<li><span class="deck-art" aria-hidden="true">${card.art}</span>
+      <div><strong>${card.name} ×${copies}</strong><span class="deck-cost">${card.cost} mana</span>
+      <small>${summary}</small><small>${card.text}</small></div></li>`;
+  }).join('');
+  setMode('deck');
+  showDialog(`<div class="deck-heading"><h2 id="modalTitle">Your deck</h2><button type="button" class="secondary" id="closeDeck">Back to battle</button></div>
+    <p>${deckSize} cards. Played cards shuffle back in when the draw pile runs out.</p>
+    <ul class="deck-list">${rows}</ul>`);
+  $('dialog').scrollTop = 0;
+  $('closeDeck').onclick = closeDeck;
+}
+
+function closeDeck() {
+  hideDialog();
+  setMode('run');
+  $('openDeck').focus({ preventScroll: true });
 }
 
 function renderMana() {
@@ -63,12 +105,79 @@ function renderMana() {
   $('manaFill').style.width = `${100 * mana / manaMax}%`;
   [...$('hand').children].forEach((button, slot) => {
     const key = hand[slot];
-    button.setAttribute('aria-disabled', mana < rallyCards[key].cost || (key === 'mirror' && !lastCard));
+    button.dataset.ready = canPlayCard(key);
+    button.setAttribute('aria-disabled', respawnLeft > 0);
+  });
+  updateCardStatus();
+}
+
+function canPlayCard(key) {
+  return respawnLeft <= 0 && mana >= rallyCards[key].cost && (key !== 'mirror' || lastCard !== null);
+}
+
+function updateCardStatus() {
+  const key = hand[selectedCardSlot];
+  let status = 'Tap a card to preview';
+  if (key) {
+    if (key === 'mirror' && !lastCard) status = 'Play another card before Mirror Magic';
+    else if (!canPlayCard(key)) status = `Need ${rallyCards[key].cost} mana`;
+    else status = cardFocusActive ? 'Slow motion · Tap again to play' : 'Tap again to play';
+  }
+  if ($('cardStatus').textContent !== status) $('cardStatus').textContent = status;
+}
+
+function showCardPreview() {
+  $('cardTray').dataset.focus = cardFocusActive;
+  updateCardStatus();
+  [...$('hand').children].forEach((button, slot) => {
+    button.setAttribute('aria-pressed', slot === selectedCardSlot);
   });
 }
 
+function clearCardPreview() {
+  stopCardFocus();
+  selectedCardSlot = null;
+  showCardPreview();
+}
+
+function stopCardFocus() {
+  if (cardFocusActive) cardFocusRest = cardFocusCooldown;
+  cardPreviewLeft = 0;
+  cardFocusActive = false;
+}
+
+function chooseCard(slot) {
+  if (mode !== 'run' || respawnLeft > 0) return;
+  if (selectedCardSlot === slot) {
+    playCard(slot);
+    return;
+  }
+  selectedCardSlot = slot;
+  if (cardFocusRest <= 0 && cardPreviewLeft <= 0 && canPlayCard(hand[slot])) {
+    cardPreviewLeft = cardPreviewDuration;
+    cardFocusActive = true;
+    $('cardTray').style.setProperty('--preview-left', '100%');
+  }
+  showCardPreview();
+}
+
+function cardBattleDelta(dt) {
+  const focused = cardFocusActive ? Math.min(dt, cardPreviewLeft) : 0;
+  const battleTime = dt - focused * (1 - cardFocusSpeed);
+  cardFocusRest = Math.max(0, cardFocusRest - battleTime);
+  if (cardPreviewLeft > 0) {
+    cardPreviewLeft = Math.max(0, cardPreviewLeft - dt);
+    $('cardTray').style.setProperty('--preview-left', `${100 * cardPreviewLeft / cardPreviewDuration}%`);
+    if (cardPreviewLeft === 0) {
+      stopCardFocus();
+      showCardPreview();
+    }
+  }
+  return battleTime;
+}
+
 function playCard(slot) {
-  if (mode !== 'run') return;
+  if (mode !== 'run' || respawnLeft > 0) return;
   const key = hand[slot], card = rallyCards[key];
   if (key === 'mirror' && !lastCard) {
     say('Play another card before Mirror Magic.');
@@ -78,6 +187,7 @@ function playCard(slot) {
     say(`Need ${card.cost} mana for ${card.name}.`);
     return;
   }
+  clearCardPreview();
   mana -= card.cost;
   hand[slot] = drawCard();
   discardPile.push(key);
@@ -183,6 +293,7 @@ function chainLightning() {
 
 function healingRain() {
   life = Math.min(100, life + 16);
+  healRabbit(2);
   ring({ x: 0, z: 0 }, '#9ef5a3', 2.2, .55);
   for (const ally of helpers) {
     if (ally.kind !== 'guardian' || ally.armor) continue;
@@ -266,4 +377,5 @@ function equip(key) {
   say(`${rallyCards[key].name} drawn · ${names[phase]}`);
 }
 
-[...$('hand').children].forEach((button, slot) => button.onclick = () => playCard(slot));
+[...$('hand').children].forEach((button, slot) => button.onclick = () => chooseCard(slot));
+$('openDeck').onclick = openDeck;

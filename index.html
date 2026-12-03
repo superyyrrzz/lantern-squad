@@ -13,20 +13,46 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 #manaCount{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #hand button{position:relative;text-align:left;min-width:0;min-height:91px;padding:5px 6px 7px;border:1px solid #d5bc8290;border-radius:8px;background:linear-gradient(#3c4562,#272c43);color:#fff0cd}
-#hand button[aria-disabled=true]{border-color:#8096a060;background:#273849;color:#e0e9e4}
+#hand button[data-ready=false]{border-color:#8096a060;background:#273849;color:#e0e9e4}
 #hand button:active{background:#574770}
+#hand button[aria-pressed=true]{border-color:#ead3ff;box-shadow:inset 0 0 0 1px #ead3ff;background:#54446d;color:#fff0cd}
+#cardStatus{position:relative;overflow:hidden;margin:0 3px 5px;padding-bottom:3px;color:#e5d8fb;font-size:11px;line-height:1.2;min-height:1.5em}
+#cardTray[data-focus=true] #cardStatus::after{content:"";position:absolute;left:0;bottom:0;width:var(--preview-left,100%);height:2px;border-radius:2px;background:#c9abff}
+#openDeck{min-height:32px;flex:none;border:1px solid #b9a2ff88;border-radius:6px;padding:3px 8px;background:#44395e;color:#faf1ff;font-size:12px;font-weight:750;white-space:nowrap}
+.deck-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.deck-heading button{flex:none}
+.deck-list{padding:0;margin:0;list-style:none;display:grid;gap:6px}
+.deck-list li{display:flex;gap:10px;padding:8px 10px;border:1px solid #b9a2ff45;border-radius:8px;background:#192c3e}
+.deck-art{flex:none;width:24px;font-size:18px}
+.deck-cost{display:inline-block;margin-left:8px;color:#d6c5ff;font-size:12px}
+.deck-list small{display:block;margin-top:4px;color:#cbdcd9;line-height:1.25}
 .card-art{display:block;font-size:17px;line-height:20px}
 .card-price{position:absolute;right:5px;top:5px;background:#aa8ce9;color:#1d1236;font:bold 12px/18px ui-monospace,monospace;text-align:center;width:18px;border-radius:5px}
 #hand strong,#hand small{display:block}
 #hand strong{font-size:12px;line-height:1.2;margin:3px 0}
 #hand small{font-size:11px;line-height:1.15}
+#rabbitHealth{position:relative;min-width:62px}
+#rabbitHearts{display:flex;gap:3px;line-height:1.3;font-size:18px}
+#rabbitHearts span{color:#61717a}
+#rabbitHearts [data-fill="2"]{color:#ff8e96}
+#rabbitHearts [data-fill="1"]{background:linear-gradient(90deg,#ff8e96 50%,#61717a 50%);background-clip:text;color:transparent}
+#rabbitRespawn{display:none;position:absolute;top:100%;left:0;white-space:nowrap;font-size:11px;color:#ffd7d8;background:#36222d;padding:1px 5px;border-radius:4px}
+#rabbitRespawn:not(:empty){display:block}
+@media(max-width:430px) and (orientation:portrait){
+  body:not([data-state=home]) .hud{gap:8px}
+  .hud .health{width:82px}
+  .hud strong{font-size:17px}
+}
 @media(orientation:landscape) and (max-height:600px){
   body:not([data-state=home]) #cardControls{display:contents}
-  #cardTray{position:absolute;right:2%;width:clamp(140px,22%,195px);top:8px;z-index:2}
+  #cardTray{position:absolute;right:2%;width:clamp(140px,22%,195px);top:8px;max-height:calc(100% - 16px);overflow-y:auto;z-index:2}
+  .mana{display:grid;grid-template-columns:1fr auto auto;gap:4px}
+  .mana-track{grid-column:1/-1;grid-row:2}
+  #openDeck{padding-inline:4px}
   #hand{grid-template-columns:1fr}
   #hand button{min-height:52px;padding-left:30px;padding-right:24px}
   .card-art{position:absolute;left:5px;top:9px}
-  body:not([data-state=home]) .battlefoot{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));margin:0}
+  body:not([data-state=home]) .battlefoot{position:absolute;right:max(164px,26%);bottom:max(10px,env(safe-area-inset-bottom));margin:0}
 }
 </style></head>
 <body data-state="home"><svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -36,8 +62,8 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 <header><div class="brand"><span class="crest"><svg><use href="#lamp"/></svg></span><span>Lantern Squad<small>ISLAND GUARDIANS</small></span></div><nav><button id="audio" class="round" aria-label="Turn sound on"></button><button id="guide" class="round" aria-label="How to play"></button><button id="pauseBtn" class="round" aria-label="Pause game"></button></nav></header>
 <main><section id="intro"><div class="chapter"><i></i> ADVENTURE <span>/</span> CHAPTER 01</div><h1>Firefly <span>Watch</span></h1><p class="story">One lantern still glows in the mist. <br>Rally your squad and keep it lit.</p><div class="traits"><b data-icon="clock">~3 min</b><b data-icon="cards">4 waves</b><b data-icon="solo">Solo</b></div><button id="start" class="gold"><svg><use href="#play"/></svg>Play now</button><div class="entrynote">No sign-in <em>✦</em> Instant play</div></section>
 <div id="theatre"><div class="orbit"></div><div id="stage" role="img" aria-label="Firefly Grove with a rabbit guarding the lantern at the center"></div><div class="location"><span class="locIcon"><svg><use href="#peak"/></svg></span><span><small>LOCATION</small>Firefly Grove</span></div></div>
-<div class="hud"><div class="wave"><small id="waveName">Wave 1</small><strong id="clock">00:32</strong></div><div class="health"><small>Lantern <b id="healthValue">100%</b></small><div><i id="hpBar"></i></div></div><div class="score"><small>Score</small><strong id="points">0</strong></div></div><div id="notice" role="status"></div><div id="stick"><i></i></div><div id="cardControls"><div class="battlefoot"><span id="hint">Drag to move. Collect gold sparks.</span><button id="burst" aria-label="Cast Pulse"><svg><use href="#bolt"/></svg><span>Pulse</span></button></div>
-<div id="cardTray" aria-label="Battle cards"><div class="mana"><b>Mana</b><span class="mana-track" aria-hidden="true"><i id="manaFill"></i></span><span id="manaCount">3 / 6</span></div><div id="hand"><button type="button"></button><button type="button"></button><button type="button"></button></div></div></div>
+<div class="hud"><div class="wave"><small id="waveName">Wave 1</small><strong id="clock">00:32</strong></div><div class="health"><small>Lantern <b id="healthValue">100%</b></small><div><i id="hpBar"></i></div></div><div id="rabbitHealth" role="img" aria-label="Rabbit has 3 of 3 hearts"><small>Rabbit</small><div id="rabbitHearts" aria-hidden="true"><span data-fill="2">♥</span><span data-fill="2">♥</span><span data-fill="2">♥</span></div><span id="rabbitRespawn" aria-hidden="true"></span></div><div class="score"><small>Score</small><strong id="points">0</strong></div></div><div id="notice" role="status"></div><div id="stick"><i></i></div><div id="cardControls"><div class="battlefoot"><span id="hint">Drag to move. Collect gold sparks.</span><button id="burst" aria-label="Cast Pulse"><svg><use href="#bolt"/></svg><span>Pulse</span></button></div>
+<div id="cardTray" aria-label="Battle cards"><div class="mana"><b>Mana</b><span class="mana-track" aria-hidden="true"><i id="manaFill"></i></span><span id="manaCount">3 / 6</span><button type="button" id="openDeck" aria-haspopup="dialog">Deck</button></div><p id="cardStatus" role="status">Tap a card to preview</p><div id="hand"><button type="button"></button><button type="button"></button><button type="button"></button></div></div></div>
 </main><footer><span><i></i> Firefly Grove <em>/</em> Night patrol</span><span>FIREFLY WATCH <em>✦</em> VOL. 01</span></footer>
 <div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalContent"></div></section></div>
 <script>/*! The MIT License
@@ -76746,28 +76772,30 @@ function fit(){const width=stage.clientWidth,height=stage.clientHeight;if(!width
 const waves=[32,35,38,49], names=['Wave 1','Wave 2','Wave 3','Mist King'], keys=new Set(),foes=[],loot=[],shots=[],effects=[],helpers=[];let mode='home',phase=0,timeLeft=0,elapsed=0,life=100,score=0,kills=0,cargo=0,charge=0,spawnWait=0,fireWait=0,beat=0,choiceLeft=0,choiceSet=[],guideBack='',best=0,audioOn=false,audioCtx,stick=null,stickDir={x:0,z:0},target=null,toastTime=0,wall=0,bossSpawned=false;
 try{best=Number(localStorage.getItem('lantern-best'))||0;audioOn=localStorage.getItem('lantern-sound')==='on'}catch{}function noise(note,length=.08,shape='sine',gain=.045){if(!audioOn)return;try{audioCtx||=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const tone=audioCtx.createOscillator(),vol=audioCtx.createGain();tone.type=shape;tone.frequency.setValueAtTime(note,audioCtx.currentTime);tone.frequency.exponentialRampToValueAtTime(note*.7,audioCtx.currentTime+length);vol.gain.setValueAtTime(gain,audioCtx.currentTime);vol.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+length);tone.connect(vol);vol.connect(audioCtx.destination);tone.start();tone.stop(audioCtx.currentTime+length)}catch{}}
 function soundLabel(){$('audio').innerHTML=icon(audioOn?'sound':'mute');$('audio').ariaLabel=audioOn?'Turn sound off':'Turn sound on';$('audio').setAttribute('aria-pressed',audioOn)}soundLabel();$('audio').onclick=()=>{audioOn=!audioOn;soundLabel();try{localStorage.setItem('lantern-sound',audioOn?'on':'off')}catch{}noise(700,.12)};$('guide').innerHTML=icon('help');$('pauseBtn').innerHTML=icon('pause');document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
-function controlsOff(){stick=null;target=null;stickDir={x:0,z:0};keys.clear();$('stick').classList.remove('active')}function setMode(next){mode=next;document.body.dataset.state=next==='help'&&guideBack==='home'?'home':next;controlsOff();fit()}function showDialog(content){$('modalContent').innerHTML=content;$('shade').hidden=false;document.querySelector('#dialog button')?.focus({preventScroll:true})}function hideDialog(){$('shade').hidden=true}function say(text,duration=2){$('notice').textContent=text;$('notice').classList.add('show');toastTime=duration}function hud(){$('waveName').textContent=names[phase];$('clock').textContent=`00:${String(Math.ceil(Math.max(0,timeLeft))).padStart(2,'0')}`;$('healthValue').textContent=`${Math.ceil(life)}%`;$('hpBar').style.width=`${life}%`;$('points').textContent=score;$('burst').disabled=charge>0;$('burst').querySelector('span').textContent=charge>0?`${Math.ceil(charge)}s`:'Pulse';const boss=foes.find(foe=>foe.kind==='boss');$('hint').textContent=boss?.shield?'Get close. Tap Pulse to break the shield!':boss?`Mist King ${Math.ceil(boss.hp/boss.max*100)}%`:cargo?`Sparks: ${cargo}/4 · Return to the lantern`:'Drag to move. Bring sparks to the lantern.'}
-function help(){if(!['home','run','pause'].includes(mode))return;guideBack=mode;setMode('help');showDialog(`<div class="eyebrow">FIELD GUIDE</div><h2 id="modalTitle">How to play</h2><ol class="steps"><li><b>Drag to move.</b> Or tap where you want to go. Your rabbit automatically shoots the nearest enemy in range, even when facing away.</li><li><b>Collect gold sparks.</b> Carry them back to the lantern to restore its light and recharge Pulse faster.</li><li><b>Tap Pulse</b> to push back nearby enemies.</li><li><b>Play cards with mana.</b> Tap a card to cast it. Mana refills over time. Freeze foes, then hit them with Chain Lightning for double damage. Pick a new card between waves.</li><li><b>Beat the Mist King.</b> Get close and use Pulse to break his purple shield. Pulse can also stop his charge. Defeat him before time runs out!</li></ol><p class="tip">Keyboard: Move with WASD or arrow keys. Press Space for Pulse or 1–3 to play cards.</p><button class="gold" id="backHelp">Got it</button>`);$('backHelp').onclick=()=>{if(guideBack==='pause')pauseScreen();else{hideDialog();setMode(guideBack);(guideBack==='home'?$('guide'):$('pauseBtn')).focus({preventScroll:true})}}}$('guide').onclick=help;
+function controlsOff(){stick=null;target=null;stickDir={x:0,z:0};keys.clear();$('stick').classList.remove('active')}function setMode(next){clearCardPreview();mode=next;document.body.dataset.state=next==='help'&&guideBack==='home'?'home':next;controlsOff();fit()}function showDialog(content){$('modalContent').innerHTML=content;$('shade').hidden=false;document.querySelector('#dialog button')?.focus({preventScroll:true})}function hideDialog(){$('shade').hidden=true}function say(text,duration=2){$('notice').textContent=text;$('notice').classList.add('show');toastTime=duration}function hud(){renderRabbitHealth();$('waveName').textContent=names[phase];$('clock').textContent=`00:${String(Math.ceil(Math.max(0,timeLeft))).padStart(2,'0')}`;$('healthValue').textContent=`${Math.ceil(life)}%`;$('hpBar').style.width=`${life}%`;$('points').textContent=score;$('burst').disabled=respawnLeft>0||charge>0;$('burst').querySelector('span').textContent=charge>0?`${Math.ceil(charge)}s`:'Pulse';const boss=foes.find(foe=>foe.kind==='boss');$('hint').textContent=respawnLeft>0?'Your allies are still fighting.':boss?.shield?'Get close. Tap Pulse to break the shield!':boss?`Mist King ${Math.ceil(boss.hp/boss.max*100)}%`:cargo?`Sparks: ${cargo}/4 · Return to the lantern`:'Drag to move. Bring sparks to the lantern.'}
+function help(){if(!['home','run','pause'].includes(mode))return;guideBack=mode;setMode('help');showDialog(`<div class="eyebrow">FIELD GUIDE</div><h2 id="modalTitle">How to play</h2><ol class="steps"><li><b>Drag to move.</b> Or tap where you want to go. Your rabbit automatically shoots the nearest enemy in range, even when facing away.</li><li><b>Collect gold sparks.</b> Each spark heals half a heart. Bring sparks back to relight the lantern and recharge Pulse.</li><li><b>Watch your hearts.</b> Touching enemies knocks you back and costs half a heart. Lose all three and you return to the lantern after 3 seconds.</li><li><b>Tap Pulse</b> to push back nearby enemies.</li><li><b>Play cards with mana.</b> Tap a card to preview it, then tap again to play. You get a short slow-motion window when focus is ready. Mana refills slowly, so save it for the right moment. Freeze foes, then hit them with Chain Lightning for double damage. Pick a new card between waves. Tap Deck to see every card you have.</li><li><b>Beat the Mist King.</b> Get close and use Pulse to break his purple shield. Leave the red circle to dodge his slam or use Pulse to cancel it. Defeat him before time runs out!</li></ol><p class="tip">Keyboard: Move with WASD or arrow keys. Press Space for Pulse or 1–3 to select and confirm cards.</p><button class="gold" id="backHelp">Got it</button>`);$('backHelp').onclick=()=>{if(guideBack==='pause')pauseScreen();else{hideDialog();setMode(guideBack);(guideBack==='home'?$('guide'):$('pauseBtn')).focus({preventScroll:true})}}}$('guide').onclick=help;
 function pauseScreen(){setMode('pause');showDialog(`<div class="eyebrow">CAMPFIRE BREAK</div><h2 id="modalTitle">Game paused</h2><p>The timer and enemies will wait for you.</p><div class="actions"><button class="gold" id="resume">Resume</button><button class="secondary" id="leave">Back to camp</button></div>`);$('resume').onclick=()=>{hideDialog();setMode('run')};$('leave').onclick=home}$('pauseBtn').onclick=()=>{if(mode==='run')pauseScreen()};
-function removeItem(list,index,key='obj'){world.remove(list[index][key]);list.splice(index,1)}function clean(){for(const list of [foes,loot,shots,effects,helpers])while(list.length)removeItem(list,list.length-1)}function home(){clean();hideDialog();setMode('home');avatar.position.set(-1.45,0,2.35);avatar.scale.setScalar(1);avatar.rotation.y=.23;for(const obj of decor)obj.visible=true;$('notice').classList.remove('show')}
-function start(){clean();hideDialog();for(const obj of decor)obj.visible=false;phase=0;timeLeft=waves[0];elapsed=0;life=100;score=kills=cargo=charge=0;spawnWait=1.5;fireWait=.1;beat=0;bossSpawned=false;resetCards();avatar.position.set(0,0,2);avatar.scale.setScalar(.8);setMode('run');spawn('mob',.25,5);spawn('mob',2.4,5.8);hud();say('Tap a card to spend mana. Drag the field to move.',3.4);noise(740,.22)}$('start').onclick=start;
+function removeItem(list,index,key='obj'){world.remove(list[index][key]);list.splice(index,1)}function clean(){for(const list of [foes,loot,shots,effects,helpers])while(list.length){if(list===foes)discardTelegraph(list.at(-1));removeItem(list,list.length-1)}}function home(){clean();resetRabbit();hideDialog();setMode('home');avatar.position.set(-1.45,0,2.35);avatar.scale.setScalar(1);avatar.rotation.y=.23;for(const obj of decor)obj.visible=true;$('notice').classList.remove('show')}
+function start(){clean();hideDialog();for(const obj of decor)obj.visible=false;phase=0;timeLeft=waves[0];elapsed=0;life=100;score=kills=cargo=charge=0;spawnWait=1.5;fireWait=.1;beat=0;bossSpawned=false;resetRabbit();resetCards();avatar.position.set(0,0,2);avatar.scale.setScalar(.8);setMode('run');spawn('mob',.25,5);spawn('mob',2.4,5.8);hud();say('Drag to move. Dodge enemies and play cards.',3.4);noise(740,.22)}$('start').onclick=start;
 function spawn(kind,angle=Math.random()*tau,radius=6.35){const obj=character(kind);obj.position.set(Math.cos(angle)*radius,0,Math.sin(angle)*radius);const boss=kind==='boss',fast=kind==='fast';if(!boss)obj.scale.setScalar(fast?.64:.78);const hp=boss?46:fast?2:phase>0?4:3;foes.push({obj,kind,hp,max:hp,speed:boss?.28:fast?.75:.44+phase*.03,attack:.8,freeze:0,flash:0,wind:0,skill:6,angle:Math.random()*tau,ring:null});if(boss){const foe=foes.at(-1);foe.shield=piece(obj,'ring','#e0aeff',0,.52,0,.58,.58,.58,Math.PI/2,0,0,false);bossSpawned=true;say('Get close to the Mist King and tap Pulse!',4)}}
-function addLoot(pos){if(loot.length>23)removeItem(loot,0);const obj=piece(world,'gem','#ffdb62',pos.x,.33,pos.z,.14,.23,.14,0,.2,0,false);loot.push({obj,time:18,phase:Math.random()*tau})}function ring(pos,color,size,duration){const obj=piece(world,'ring',color,pos.x,.085,pos.z,.1,.1,.1,Math.PI/2,0,0,false);effects.push({obj,size,time:duration,max:duration})}function discardTelegraph(foe){if(foe.ring){world.remove(foe.ring);foe.ring=null}foe.wind=0}function damage(foe,amount){if(!foes.includes(foe)||foe.shield)return;foe.hp-=amount;foe.flash=.17;if(foe.hp>0)return;discardTelegraph(foe);const pos=foe.obj.position;ring(pos,'#c8f3be',.55,.22);addLoot(pos);score+=foe.kind==='boss'?100:10;kills++;removeItem(foes,foes.indexOf(foe));noise(240,.07,'triangle',.018);if(foe.kind==='boss')end(true)}function nearest(pos,range){return foes.filter(foe=>foe.obj.position.distanceToSquared(pos)<range*range).sort((first,second)=>first.obj.position.distanceToSquared(pos)-second.obj.position.distanceToSquared(pos))}function shoot(source,foe,amount,color){const obj=piece(world,'orb',color,source.x,.55,source.z,.105,.1,.16,0,0,0,false);shots.push({obj,foe,amount,ttl:1.7});noise(560,.04,'sine',.012)}
-function end(win){if(mode!=='run')return;setMode('end');if(win)score+=Math.ceil(life);best=Math.max(best,score);try{localStorage.setItem('lantern-best',best)}catch{}showDialog(`<div class="eyebrow">${win?'DAWN BREAKS':'BACK TO CAMP'}</div><h2 id="modalTitle">${win?'You kept the light alive!':life<=0?'The lantern went out':'The Mist King escaped'}</h2><p>${win?'The Mist King is gone. Firefly Grove is safe again.':life<=0?'Bring gold sparks back to the lantern to keep it lit.':'Break the purple shield with Pulse, then stay close so your rabbit targets the Mist King.'}</p><div class="stats">${score} <small>pts</small></div><p class="tip">Enemies cleared: ${kills} · Best score: ${best}</p><div class="actions"><button class="gold" id="again">Play again</button><button class="secondary" id="camp">Back to camp</button></div>`);$('again').onclick=start;$('camp').onclick=home;noise(win?950:280,.32)}
-function burst(){if(mode!=='run'||charge>0)return;charge=7;const pos=avatar.position,range=3.15;ring(pos,'#ffe497',range,.43);ring(pos,'#a9ebce',range*.86,.34);noise(150,.28,'triangle',.1);for(const foe of [...foes]){if(mode!=='run')break;const fp=foe.obj.position,dist=Math.hypot(fp.x-pos.x,fp.z-pos.z);if(dist>range)continue;if(foe.shield){foe.obj.remove(foe.shield);foe.shield=null;say('Shield down! Stay close!',1.8);noise(1040,.28)}if(foe.wind){discardTelegraph(foe);foe.skill=7;say('Charge stopped!',1.2)}const push=foe.kind==='boss'?.25:1.15;fp.x+=(fp.x-pos.x)/(dist||1)*push;fp.z+=(fp.z-pos.z)/(dist||1)*push;bound(fp,6.5);damage(foe,3)}hud()}$('burst').onclick=burst;
-function bound(pos,radius){const distance=Math.hypot(pos.x,pos.z);if(distance>radius){pos.x*=radius/distance;pos.z*=radius/distance}}function gameStep(dt){elapsed+=dt;timeLeft-=dt;mana=Math.min(manaMax,mana+dt*manaPerSecond);charge=Math.max(0,charge-dt);fireWait-=dt;spawnWait-=dt;const pos=avatar.position;let dx=stickDir.x+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dz=stickDir.z+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);if(target&&!dx&&!dz){dx=target.x-pos.x;dz=target.z-pos.z;if(Math.hypot(dx,dz)<.11){target=null;dx=dz=0}}const speed=Math.hypot(dx,dz);if(speed){pos.x+=dx/speed*dt*3.2;pos.z+=dz/speed*dt*3.2;avatar.rotation.y=Math.atan2(dx,dz)*.7;bound(pos,6.35)}avatar.userData.body.position.y=speed?Math.abs(Math.sin(elapsed*13))*.13:Math.sin(elapsed*4)*.025;
-if(phase>0&&Math.ceil(timeLeft)%12===0&&Math.ceil(timeLeft+dt)!==Math.ceil(timeLeft)&&foes.length<15){const flank=Math.random()*tau;spawn('fast',flank);spawn('fast',flank+.28);if(phase===1)say('Two runners incoming!',1.5)}if(spawnWait<=0&&foes.length<18){if(phase===waves.length-1&&!bossSpawned)spawn('boss',-1.15,5.4);else spawn(Math.random()<(phase?.36:.18)?'fast':'mob');spawnWait=[3.0,2.55,2.35,3.2][phase]*(.82+Math.random()*.32)}if(fireWait<=0){const targets=nearest(pos,3.85);if(targets.length){shoot(pos,targets[0],1,'#ffe07c');fireWait=.77;if(!speed)avatar.rotation.y=Math.atan2(targets[0].obj.position.x-pos.x,targets[0].obj.position.z-pos.z)}}stepAllies(dt);
-for(const foe of foes){const fp=foe.obj.position,dist=Math.hypot(fp.x,fp.z),boss=foe.kind==='boss';foe.flash=Math.max(0,foe.flash-dt);foe.obj.userData.body.position.y=Math.abs(Math.sin(elapsed*(boss?3:6)+foe.angle))*.075+foe.flash*.8;foe.obj.rotation.y=Math.atan2(-fp.x,-fp.z);if(isFrozen(foe,dt))continue;const guard=!boss&&helpers.find(ally=>ally.kind==='guardian'&&ally.obj.position.distanceToSquared(fp)<5.76);if(guard){const offset=guard.obj.position.clone().sub(fp);if(offset.lengthSq()>.25)fp.addScaledVector(offset.normalize(),dt*foe.speed);else guard.time-=dt*(guard.armor?.5:1);continue}if(foe.wind){foe.wind-=dt;foe.ring.scale.setScalar(1.15+Math.sin(wall*14)*.15);if(foe.wind<=0){discardTelegraph(foe);foe.skill=8;life=Math.max(0,life-12);ring({x:0,z:0},'#ed8c83',1.7,.4);say('The lantern took a heavy hit!',1.4)}continue}if(dist>.99){const step=dt*foe.speed;fp.x-=fp.x/dist*step;fp.z-=fp.z/dist*step}else{foe.attack-=dt;if(foe.attack<=0){life=Math.max(0,life-(boss?3:2));foe.attack=1.9;ring({x:0,z:0},'#ffc48c',1.12,.24)}if(boss){foe.skill-=dt;if(foe.skill<=0){foe.wind=2;foe.ring=piece(world,'ring','#ff917c',fp.x,.085,fp.z,1,1,1,Math.PI/2,0,0,false);say('Mist King charging! Tap Pulse!',2)}}}}
-for(let idx=shots.length-1;idx>=0;idx--){const shot=shots[idx];if(!foes.includes(shot.foe)||(shot.ttl-=dt)<=0){removeItem(shots,idx);continue}const aim=shot.foe.obj.position,proj=shot.obj.position,dx=aim.x-proj.x,dz=aim.z-proj.z,length=Math.hypot(dx,dz),step=dt*10;if(length<=step+.16){if(shot.foe.shield)ring(aim,'#dbaeff',.66,.15);damage(shot.foe,shot.amount);removeItem(shots,idx);if(mode!=='run')return}else{proj.x+=dx/length*step;proj.z+=dz/length*step;shot.obj.rotation.y=Math.atan2(dx,dz)}}for(let idx=loot.length-1;idx>=0;idx--){const drop=loot[idx],fp=drop.obj.position;drop.time-=dt;drop.obj.rotation.y+=dt*2;fp.y=.28+.1*Math.sin(elapsed*4+drop.phase);if(Math.hypot(pos.x-fp.x,pos.z-fp.z)<.96&&cargo<4){cargo++;noise(980,.10);removeItem(loot,idx)}else if(drop.time<=0)removeItem(loot,idx)}if(cargo&&Math.hypot(pos.x,pos.z)<1.6){life=Math.min(100,life+cargo*4);score+=cargo*3;charge=Math.max(0,charge-cargo*1.7);say(`Sparks delivered: ${cargo}`,1);ring({x:0,z:0},'#fee297',1.7,.45);noise(1150,.16);cargo=0}if(life<=0){end(false);return}if(timeLeft<=0){if(phase<waves.length-1)draft();else end(false);return}beat-=dt;if(beat<=0){hud();renderMana();beat=.12}}
-const ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);function pointAt(event){const box=stage.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((event.clientX-box.left)/box.width*2-1,1-(event.clientY-box.top)/box.height*2),camera);const hit=ray.ray.intersectPlane(ground,new THREE.Vector3());if(hit)bound(hit,6.35);return hit}stage.addEventListener('pointerdown',event=>{if(mode!=='run'||stick)return;event.preventDefault();stage.setPointerCapture(event.pointerId);stick={id:event.pointerId,x:event.clientX,y:event.clientY,drag:false};target=null;const pad=$('stick');pad.style.left=`${stick.x}px`;pad.style.top=`${stick.y}px`;pad.firstElementChild.style.transform='none';pad.classList.add('active')});stage.addEventListener('pointermove',event=>{if(!stick||stick.id!==event.pointerId)return;const dx=event.clientX-stick.x,dy=event.clientY-stick.y,dist=Math.hypot(dx,dy);if(dist>7)stick.drag=true;if(stick.drag){stickDir={x:dx/Math.max(20,dist),z:dy/Math.max(20,dist)};$('stick').firstElementChild.style.transform=`translate(${dx/Math.max(1,dist)*Math.min(24,dist)}px,${dy/Math.max(1,dist)*Math.min(24,dist)}px)`}});function pointerEnd(event){if(!stick||stick.id!==event.pointerId)return;if(!stick.drag&&event.type==='pointerup')target=pointAt(event);stick=null;stickDir={x:0,z:0};$('stick').classList.remove('active')}for(const action of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(action,pointerEnd);document.addEventListener('keydown',event=>{if(mode==='run'){const key=event.key.toLowerCase();if(['1','2','3'].includes(key)){event.preventDefault();if(!event.repeat)playCard(Number(key)-1);return}if([' ','arrowleft','arrowright','arrowdown','arrowup','w','a','s','d','escape'].includes(key)){event.preventDefault();if(key===' ')burst();else if(key==='escape')pauseScreen();else{keys.add(key);target=null}}}else if(event.key==='Escape'&&mode==='pause')$('resume').click()});document.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pauseScreen()});window.addEventListener('blur',()=>{if(mode==='run')pauseScreen()});
-const vec=new THREE.Vector3();function flatRender(){const ctx=flat,width=ctx.canvas.width,height=ctx.canvas.height;function project(px,py,pz){vec.set(px,py,pz).project(camera);return [(vec.x+1)*width/2,(1-vec.y)*height/2]}function polygon(points,fill){ctx.beginPath();points.forEach(([px,py],idx)=>idx?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}function label(pos,text,size){const [px,py]=project(pos.x,pos.y,pos.z);ctx.font=`${size*width/(camera.right-camera.left)}px system-ui`;ctx.textAlign='center';ctx.fillText(text,px,py)}ctx.clearRect(0,0,width,height);const upper=edges.map(([px,pz])=>project(px,0,pz)),lower=edges.map(([px,pz])=>project(px*.82,-1.8,pz*.82));for(let idx=0;idx<sides;idx++){let next=(idx+1)%sides;polygon([upper[idx],upper[next],lower[next],lower[idx]],idx%2?'#435d60':'#546a68')}polygon(upper,'#789a76');for(const [px,pz,sz] of [[-4,-3,1.8],[2,-5,2],[4,-3,2],[-5,1,1.3],[5,1,1.4]])label({x:px,y:0,z:pz},'🌲',sz);label({x:0,y:0,z:0},'🏮',2.5);for(const drop of loot)label(drop.obj.position,'🔶',.32);for(const obj of [...decor.filter(item=>item.visible),...foes.map(foe=>foe.obj),avatar,...helpers.map(item=>item.obj)].sort((a,b)=>a.position.z-b.position.z))label(obj.position,{bee:'🐝',queen:'👑',guardian:'🐻',wolf:'🐺',dragon:'🐉',egg:'🥚',rabbit:'🐇',mob:'👾',fast:'👻',boss:'👑'}[obj.userData.kind],obj.userData.kind==='boss'?1.5:1);for(const foe of foes){if(foe.shield||foe.wind){const fp=foe.obj.position,[px,py]=project(fp.x,.11,fp.z),radius=width/(camera.right-camera.left);ctx.strokeStyle=foe.shield?'#d5acff':'#fd847c';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py,radius,radius*.58,0,0,tau);ctx.stroke()}}for(const shot of shots)label(shot.obj.position,'✦',.4);for(const fx of effects){const [px,py]=project(fx.obj.position.x,.1,fx.obj.position.z);const radius=fx.obj.scale.x*width/(camera.right-camera.left);ctx.strokeStyle='#ffe8a0';ctx.beginPath();ctx.ellipse(px,py,radius,radius*.61,0,0,tau);ctx.stroke()}}
-let last=performance.now();function frame(now){const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;wall+=dt;if(mode==='run')gameStep(dt);if(mode==='pick'&&!document.hidden){choiceLeft-=dt;$('autoPick').textContent=Math.max(0,Math.ceil(choiceLeft));if(choiceLeft<=0)equip(choiceSet[0])}if(mode==='home'){avatar.userData.body.position.y=Math.sin(wall*2.6)*.035;mascotBee.position.y=.34+Math.sin(wall*3)*.15;decor.forEach((obj,idx)=>obj.rotation.y=Math.sin(wall*.8+idx)*.16+(idx%2?-.4:.3))}if(['run','home'].includes(mode)){for(let idx=effects.length-1;idx>=0;idx--){const fx=effects[idx];fx.time-=dt;if(fx.time<=0)removeItem(effects,idx);else fx.obj.scale.setScalar(Math.max(.04,fx.size*(1-fx.time/fx.max)))}if(toastTime>0&&(toastTime-=dt)<=0)$('notice').classList.remove('show');heroMark.position.set(avatar.position.x,.06,avatar.position.z);heroMark.scale.setScalar((mode==='home'?.64:.48)+Math.sin(wall*3)*.025);halo.material.opacity=.48+Math.sin(wall*2.2)*.1;for(const mote of motes){mote.obj.position.y=mote.base+Math.sin(wall*.9+mote.phase)*.22;mote.obj.visible=Math.sin(wall*1.5+mote.phase)>-.72}}if(renderer)renderer.render(scene,camera);else{camera.updateMatrixWorld();flatRender()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
+function addLoot(pos){if(loot.length>23)removeItem(loot,0);const obj=piece(world,'gem','#ffdb62',pos.x,.33,pos.z,.14,.23,.14,0,.2,0,false);loot.push({obj,time:18,phase:Math.random()*tau})}function ring(pos,color,size,duration){const obj=piece(world,'ring',color,pos.x,.085,pos.z,.1,.1,.1,Math.PI/2,0,0,false);effects.push({obj,size,time:duration,max:duration})}function discardTelegraph(foe){if(foe.ring){world.remove(foe.ring);foe.ring.userData.fill.material.dispose();foe.ring=null}foe.wind=0}function damage(foe,amount){if(!foes.includes(foe)||foe.shield)return;foe.hp-=amount;foe.flash=.17;if(foe.hp>0)return;discardTelegraph(foe);const pos=foe.obj.position;ring(pos,'#c8f3be',.55,.22);addLoot(pos);score+=foe.kind==='boss'?100:10;kills++;removeItem(foes,foes.indexOf(foe));noise(240,.07,'triangle',.018);if(foe.kind==='boss')end(true)}function nearest(pos,range){return foes.filter(foe=>foe.obj.position.distanceToSquared(pos)<range*range).sort((first,second)=>first.obj.position.distanceToSquared(pos)-second.obj.position.distanceToSquared(pos))}function shoot(source,foe,amount,color){const obj=piece(world,'orb',color,source.x,.55,source.z,.105,.1,.16,0,0,0,false);shots.push({obj,foe,amount,ttl:1.7});noise(560,.04,'sine',.012)}
+function end(win){if(mode!=='run')return;setMode('end');if(win)score+=Math.ceil(life);best=Math.max(best,score);try{localStorage.setItem('lantern-best',best)}catch{}showDialog(`<div class="eyebrow">${win?'DAWN BREAKS':'BACK TO CAMP'}</div><h2 id="modalTitle">${win?'You kept the light alive!':life<=0?'The lantern went out':'The Mist King escaped'}</h2><p>${win?'The Mist King is gone. Firefly Grove is safe again.':life<=0?'Bring gold sparks back to the lantern to keep it lit.':'Break the purple shield with Pulse, then stay in range and leave the red circle when he charges.'}</p><div class="stats">${score} <small>pts</small></div><p class="tip">Enemies cleared: ${kills} · Best score: ${best}</p><div class="actions"><button class="gold" id="again">Play again</button><button class="secondary" id="camp">Back to camp</button></div>`);$('again').onclick=start;$('camp').onclick=home;noise(win?950:280,.32)}
+function burst(){if(mode!=='run'||respawnLeft>0||charge>0)return;charge=7;const pos=avatar.position,range=3.15;ring(pos,'#ffe497',range,.43);ring(pos,'#a9ebce',range*.86,.34);noise(150,.28,'triangle',.1);for(const foe of [...foes]){if(mode!=='run')break;const fp=foe.obj.position,dist=Math.hypot(fp.x-pos.x,fp.z-pos.z);if(dist>range)continue;if(foe.shield){foe.obj.remove(foe.shield);foe.shield=null;say('Shield down! Stay close!',1.8);noise(1040,.28)}if(foe.wind){discardTelegraph(foe);foe.skill=7;say('Charge stopped!',1.2)}const push=foe.kind==='boss'?.25:1.15;fp.x+=(fp.x-pos.x)/(dist||1)*push;fp.z+=(fp.z-pos.z)/(dist||1)*push;bound(fp,6.5);damage(foe,3)}hud()}$('burst').onclick=burst;
+function bound(pos,radius){const distance=Math.hypot(pos.x,pos.z);if(distance>radius){pos.x*=radius/distance;pos.z*=radius/distance}}function gameStep(dt){stepRabbitStatus(dt);elapsed+=dt;timeLeft-=dt;mana=Math.min(manaMax,mana+dt*manaPerSecond);charge=Math.max(0,charge-dt);fireWait-=dt;spawnWait-=dt;const pos=avatar.position;let dx=stickDir.x+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dz=stickDir.z+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);if(target&&!dx&&!dz){dx=target.x-pos.x;dz=target.z-pos.z;if(Math.hypot(dx,dz)<.11){target=null;dx=dz=0}}const speed=Math.hypot(dx,dz);if(speed&&respawnLeft<=0){pos.x+=dx/speed*dt*3.2;pos.z+=dz/speed*dt*3.2;avatar.rotation.y=Math.atan2(dx,dz)*.7;bound(pos,6.35)}avatar.userData.body.position.y=speed?Math.abs(Math.sin(elapsed*13))*.13:Math.sin(elapsed*4)*.025;
+if(phase>0&&Math.ceil(timeLeft)%12===0&&Math.ceil(timeLeft+dt)!==Math.ceil(timeLeft)&&foes.length<15){const flank=Math.random()*tau;spawn('fast',flank);spawn('fast',flank+.28);if(phase===1)say('Two runners incoming!',1.5)}if(spawnWait<=0&&foes.length<18){if(phase===waves.length-1&&!bossSpawned)spawn('boss',-1.15,5.4);else spawn(Math.random()<(phase?.36:.18)?'fast':'mob');spawnWait=[3.0,2.55,2.35,3.2][phase]*(.82+Math.random()*.32)}if(respawnLeft<=0&&fireWait<=0){const targets=nearest(pos,3.85);if(targets.length){shoot(pos,targets[0],1,'#ffe07c');fireWait=.77;if(!speed)avatar.rotation.y=Math.atan2(targets[0].obj.position.x-pos.x,targets[0].obj.position.z-pos.z)}}stepAllies(dt);
+for(const foe of foes){const fp=foe.obj.position,dist=Math.hypot(fp.x,fp.z),boss=foe.kind==='boss';foe.flash=Math.max(0,foe.flash-dt);foe.obj.userData.body.position.y=Math.abs(Math.sin(elapsed*(boss?3:6)+foe.angle))*.075+foe.flash*.8;foe.obj.rotation.y=Math.atan2(-fp.x,-fp.z);if(isFrozen(foe,dt))continue;const guard=!boss&&helpers.find(ally=>ally.kind==='guardian'&&ally.obj.position.distanceToSquared(fp)<5.76);if(guard){const offset=guard.obj.position.clone().sub(fp);if(offset.lengthSq()>.25)fp.addScaledVector(offset.normalize(),dt*foe.speed);else guard.time-=dt*(guard.armor?.5:1);continue}if(foe.wind){foe.wind-=dt;if(foe.wind<=0)resolveSlam(foe);else foe.ring.userData.fill.material.opacity=.28+Math.sin(wall*12)*.10;continue}if(dist>.99){const step=dt*foe.speed;fp.x-=fp.x/dist*step;fp.z-=fp.z/dist*step}else{foe.attack-=dt;if(foe.attack<=0){life=Math.max(0,life-(boss?3:2));foe.attack=1.9;ring({x:0,z:0},'#ffc48c',1.12,.24)}if(boss){foe.skill-=dt;if(foe.skill<=0)beginSlam(foe)}}}
+if(life<=0){end(false);return}
+checkRabbitContact();
+for(let idx=shots.length-1;idx>=0;idx--){const shot=shots[idx];if(!foes.includes(shot.foe)||(shot.ttl-=dt)<=0){removeItem(shots,idx);continue}const aim=shot.foe.obj.position,proj=shot.obj.position,dx=aim.x-proj.x,dz=aim.z-proj.z,length=Math.hypot(dx,dz),step=dt*10;if(length<=step+.16){if(shot.foe.shield)ring(aim,'#dbaeff',.66,.15);damage(shot.foe,shot.amount);removeItem(shots,idx);if(mode!=='run')return}else{proj.x+=dx/length*step;proj.z+=dz/length*step;shot.obj.rotation.y=Math.atan2(dx,dz)}}for(let idx=loot.length-1;idx>=0;idx--){const drop=loot[idx],fp=drop.obj.position;drop.time-=dt;drop.obj.rotation.y+=dt*2;fp.y=.28+.1*Math.sin(elapsed*4+drop.phase);if(respawnLeft<=0&&Math.hypot(pos.x-fp.x,pos.z-fp.z)<.96&&cargo<4){cargo++;healRabbit(1);noise(980,.10);removeItem(loot,idx)}else if(drop.time<=0)removeItem(loot,idx)}if(respawnLeft<=0&&cargo&&Math.hypot(pos.x,pos.z)<1.6){life=Math.min(100,life+cargo*4);score+=cargo*3;charge=Math.max(0,charge-cargo*1.7);say(`Sparks delivered: ${cargo}`,1);ring({x:0,z:0},'#fee297',1.7,.45);noise(1150,.16);cargo=0}if(life<=0){end(false);return}if(timeLeft<=0){if(phase<waves.length-1)draft();else end(false);return}beat-=dt;if(beat<=0){hud();renderMana();beat=.12}}
+const ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);function pointAt(event){const box=stage.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((event.clientX-box.left)/box.width*2-1,1-(event.clientY-box.top)/box.height*2),camera);const hit=ray.ray.intersectPlane(ground,new THREE.Vector3());if(hit)bound(hit,6.35);return hit}stage.addEventListener('pointerdown',event=>{if(mode!=='run'||respawnLeft>0||stick)return;event.preventDefault();if(selectedCardSlot!==null)clearCardPreview();stage.setPointerCapture(event.pointerId);stick={id:event.pointerId,x:event.clientX,y:event.clientY,drag:false};target=null;const pad=$('stick');pad.style.left=`${stick.x}px`;pad.style.top=`${stick.y}px`;pad.firstElementChild.style.transform='none';pad.classList.add('active')});stage.addEventListener('pointermove',event=>{if(!stick||stick.id!==event.pointerId)return;const dx=event.clientX-stick.x,dy=event.clientY-stick.y,dist=Math.hypot(dx,dy);if(dist>7)stick.drag=true;if(stick.drag){stickDir={x:dx/Math.max(20,dist),z:dy/Math.max(20,dist)};$('stick').firstElementChild.style.transform=`translate(${dx/Math.max(1,dist)*Math.min(24,dist)}px,${dy/Math.max(1,dist)*Math.min(24,dist)}px)`}});function pointerEnd(event){if(!stick||stick.id!==event.pointerId)return;if(!stick.drag&&event.type==='pointerup')target=pointAt(event);stick=null;stickDir={x:0,z:0};$('stick').classList.remove('active')}for(const action of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(action,pointerEnd);document.addEventListener('keydown',event=>{if(mode==='run'){const key=event.key.toLowerCase();if(['1','2','3'].includes(key)){event.preventDefault();if(!event.repeat)chooseCard(Number(key)-1);return}if([' ','arrowleft','arrowright','arrowdown','arrowup','w','a','s','d','escape'].includes(key)){event.preventDefault();if(key===' ')burst();else if(key==='escape'){if(selectedCardSlot!==null)clearCardPreview();else pauseScreen()}else{keys.add(key);target=null}}}else if(event.key==='Escape'&&mode==='deck'){event.preventDefault();closeDeck()}else if(event.key==='Escape'&&mode==='pause')$('resume').click()});document.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pauseScreen()});window.addEventListener('blur',()=>{if(mode==='run')pauseScreen()});
+const vec=new THREE.Vector3();function flatRender(){const ctx=flat,width=ctx.canvas.width,height=ctx.canvas.height;function project(px,py,pz){vec.set(px,py,pz).project(camera);return [(vec.x+1)*width/2,(1-vec.y)*height/2]}function polygon(points,fill){ctx.beginPath();points.forEach(([px,py],idx)=>idx?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}function label(pos,text,size){const [px,py]=project(pos.x,pos.y,pos.z);ctx.font=`${size*width/(camera.right-camera.left)}px system-ui`;ctx.textAlign='center';ctx.fillText(text,px,py)}function flatCircle(pos,size,color,fill){const [px,py]=project(pos.x,.11,pos.z),radius=size*width/(camera.right-camera.left);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py,radius,radius*.61,0,0,tau);if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.stroke()}ctx.clearRect(0,0,width,height);const upper=edges.map(([px,pz])=>project(px,0,pz)),lower=edges.map(([px,pz])=>project(px*.82,-1.8,pz*.82));for(let idx=0;idx<sides;idx++){let next=(idx+1)%sides;polygon([upper[idx],upper[next],lower[next],lower[idx]],idx%2?'#435d60':'#546a68')}polygon(upper,'#789a76');if(rabbitProtection>0)flatCircle(avatar.position,.53,'#9de6ff');for(const [px,pz,sz] of [[-4,-3,1.8],[2,-5,2],[4,-3,2],[-5,1,1.3],[5,1,1.4]])label({x:px,y:0,z:pz},'🌲',sz);label({x:0,y:0,z:0},'🏮',2.5);for(const drop of loot)label(drop.obj.position,'🔶',.32);for(const obj of [...decor.filter(item=>item.visible),...foes.map(foe=>foe.obj),avatar,...helpers.map(item=>item.obj)].sort((a,b)=>a.position.z-b.position.z))if(obj.visible)label(obj.position,{bee:'🐝',queen:'👑',guardian:'🐻',wolf:'🐺',dragon:'🐉',egg:'🥚',rabbit:'🐇',mob:'👾',fast:'👻',boss:'👑'}[obj.userData.kind],obj.userData.kind==='boss'?1.5:1);for(const foe of foes){if(foe.shield)flatCircle(foe.obj.position,1,'#d5acff');if(foe.wind)flatCircle(foe.ring.position,slamRadius,slamColor,'#ff635c47')}for(const shot of shots)label(shot.obj.position,'✦',.4);for(const fx of effects){const [px,py]=project(fx.obj.position.x,.1,fx.obj.position.z);const radius=fx.obj.scale.x*width/(camera.right-camera.left);ctx.strokeStyle='#ffe8a0';ctx.beginPath();ctx.ellipse(px,py,radius,radius*.61,0,0,tau);ctx.stroke()}}
+let last=performance.now();function frame(now){const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;wall+=dt;if(mode==='run')gameStep(cardBattleDelta(dt));if(mode==='pick'&&!document.hidden){choiceLeft-=dt;$('autoPick').textContent=Math.max(0,Math.ceil(choiceLeft));if(choiceLeft<=0)equip(choiceSet[0])}if(mode==='home'){avatar.userData.body.position.y=Math.sin(wall*2.6)*.035;mascotBee.position.y=.34+Math.sin(wall*3)*.15;decor.forEach((obj,idx)=>obj.rotation.y=Math.sin(wall*.8+idx)*.16+(idx%2?-.4:.3))}if(['run','home'].includes(mode)){for(let idx=effects.length-1;idx>=0;idx--){const fx=effects[idx];fx.time-=dt;if(fx.time<=0)removeItem(effects,idx);else fx.obj.scale.setScalar(Math.max(.04,fx.size*(1-fx.time/fx.max)))}if(toastTime>0&&(toastTime-=dt)<=0)$('notice').classList.remove('show');heroMark.position.set(avatar.position.x,.06,avatar.position.z);heroMark.scale.setScalar((mode==='home'?.64:.48)+Math.sin(wall*3)*.025);halo.material.opacity=.48+Math.sin(wall*2.2)*.1;for(const mote of motes){mote.obj.position.y=mote.base+Math.sin(wall*.9+mote.phase)*.22;mote.obj.visible=Math.sin(wall*1.5+mote.phase)>-.72}}if(renderer)renderer.render(scene,camera);else{camera.updateMatrixWorld();flatRender()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 
 const rallyCards = {
   bee: { name: 'Scout Bee', art: '🐝', cost: 2, text: 'Summon a bee. Two bees become a Queen.', play: summonBee },
   frost: { name: 'Frost Nova', art: '❄️', cost: 3, text: 'Freeze nearby enemies for 3s.', play: frostNova },
   lightning: { name: 'Chain Lightning', art: '⚡', cost: 3, text: 'Hit 5 nearby foes. Double damage if frozen.', play: chainLightning },
-  heal: { name: 'Healing Rain', art: '💧', cost: 2, text: 'Restore 16% lantern light. Armor your guardian.', play: healingRain },
+  heal: { name: 'Healing Rain', art: '💧', cost: 2, text: 'Heal 1 heart and 16% lantern light. Armor your guardian.', play: healingRain },
   guardian: { name: 'Forest Guardian', art: '🐻', cost: 4, text: 'Summon a guardian to intercept nearby foes.', play: () => summonAlly('guardian', 14) },
   wolves: { name: 'Wolf Pack', art: '🐺', cost: 5, text: 'Summon three wolves to attack nearby foes.', play: () => { for (let count = 0; count < 3; count++) summonAlly('wolf', 10) } },
   mirror: { name: 'Mirror Magic', art: '🪞', cost: 3, text: 'Repeat the last card you played.', play: () => rallyCards[lastCard].play() },
@@ -76781,8 +76809,10 @@ const draftPools = [
   ['dragon', 'wolves', 'mirror', 'fire', 'guardian'],
 ];
 const hand = [], drawPile = [], discardPile = [], drafted = new Set();
-const manaMax = 6, manaPerSecond = 0.7;
+const manaMax = 6, manaPerSecond = 0.35;
+const cardPreviewDuration = 3.5, cardFocusSpeed = 0.25, cardFocusCooldown = 7;
 let mana = 3, lastCard = null;
+let selectedCardSlot = null, cardPreviewLeft = 0, cardFocusRest = 0, cardFocusActive = false;
 
 function shuffleCards(cards) {
   for (let index = cards.length - 1; index > 0; index--) {
@@ -76802,6 +76832,8 @@ function drawCard() {
 function resetCards() {
   mana = 3;
   lastCard = null;
+  clearCardPreview();
+  cardFocusRest = 0;
   drafted.clear();
   hand.splice(0, hand.length, 'bee', 'frost', 'lightning');
   drawPile.splice(0, drawPile.length, 'heal', 'bee', 'frost', 'lightning', 'heal');
@@ -76820,7 +76852,45 @@ function renderHand() {
     button.setAttribute('aria-label', `${shownName}, ${card.cost} mana. ${card.text}`);
     button.innerHTML = `<span class="card-art" aria-hidden="true">${card.art}</span><span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
   }
+  const deckSize = hand.length + drawPile.length + discardPile.length;
+  $('openDeck').textContent = `Deck · ${deckSize}`;
+  $('openDeck').setAttribute('aria-label', `View deck, ${deckSize} cards`);
   renderMana();
+}
+
+function openDeck() {
+  if (mode !== 'run') return;
+  const groups = [
+    { label: 'In hand', cards: hand },
+    { label: 'To draw', cards: drawPile },
+    { label: 'Played', cards: discardPile },
+  ];
+  const deckSize = groups.reduce((total, group) => total + group.cards.length, 0);
+  const rows = Object.entries(rallyCards).flatMap(([key, card]) => {
+    const locations = groups.map(group => ({
+      label: group.label,
+      count: group.cards.filter(cardKey => cardKey === key).length,
+    }));
+    const copies = locations.reduce((total, location) => total + location.count, 0);
+    if (copies === 0) return [];
+    const summary = locations.filter(location => location.count > 0)
+      .map(location => `${location.label} ×${location.count}`).join(' · ');
+    return `<li><span class="deck-art" aria-hidden="true">${card.art}</span>
+      <div><strong>${card.name} ×${copies}</strong><span class="deck-cost">${card.cost} mana</span>
+      <small>${summary}</small><small>${card.text}</small></div></li>`;
+  }).join('');
+  setMode('deck');
+  showDialog(`<div class="deck-heading"><h2 id="modalTitle">Your deck</h2><button type="button" class="secondary" id="closeDeck">Back to battle</button></div>
+    <p>${deckSize} cards. Played cards shuffle back in when the draw pile runs out.</p>
+    <ul class="deck-list">${rows}</ul>`);
+  $('dialog').scrollTop = 0;
+  $('closeDeck').onclick = closeDeck;
+}
+
+function closeDeck() {
+  hideDialog();
+  setMode('run');
+  $('openDeck').focus({ preventScroll: true });
 }
 
 function renderMana() {
@@ -76828,12 +76898,79 @@ function renderMana() {
   $('manaFill').style.width = `${100 * mana / manaMax}%`;
   [...$('hand').children].forEach((button, slot) => {
     const key = hand[slot];
-    button.setAttribute('aria-disabled', mana < rallyCards[key].cost || (key === 'mirror' && !lastCard));
+    button.dataset.ready = canPlayCard(key);
+    button.setAttribute('aria-disabled', respawnLeft > 0);
+  });
+  updateCardStatus();
+}
+
+function canPlayCard(key) {
+  return respawnLeft <= 0 && mana >= rallyCards[key].cost && (key !== 'mirror' || lastCard !== null);
+}
+
+function updateCardStatus() {
+  const key = hand[selectedCardSlot];
+  let status = 'Tap a card to preview';
+  if (key) {
+    if (key === 'mirror' && !lastCard) status = 'Play another card before Mirror Magic';
+    else if (!canPlayCard(key)) status = `Need ${rallyCards[key].cost} mana`;
+    else status = cardFocusActive ? 'Slow motion · Tap again to play' : 'Tap again to play';
+  }
+  if ($('cardStatus').textContent !== status) $('cardStatus').textContent = status;
+}
+
+function showCardPreview() {
+  $('cardTray').dataset.focus = cardFocusActive;
+  updateCardStatus();
+  [...$('hand').children].forEach((button, slot) => {
+    button.setAttribute('aria-pressed', slot === selectedCardSlot);
   });
 }
 
+function clearCardPreview() {
+  stopCardFocus();
+  selectedCardSlot = null;
+  showCardPreview();
+}
+
+function stopCardFocus() {
+  if (cardFocusActive) cardFocusRest = cardFocusCooldown;
+  cardPreviewLeft = 0;
+  cardFocusActive = false;
+}
+
+function chooseCard(slot) {
+  if (mode !== 'run' || respawnLeft > 0) return;
+  if (selectedCardSlot === slot) {
+    playCard(slot);
+    return;
+  }
+  selectedCardSlot = slot;
+  if (cardFocusRest <= 0 && cardPreviewLeft <= 0 && canPlayCard(hand[slot])) {
+    cardPreviewLeft = cardPreviewDuration;
+    cardFocusActive = true;
+    $('cardTray').style.setProperty('--preview-left', '100%');
+  }
+  showCardPreview();
+}
+
+function cardBattleDelta(dt) {
+  const focused = cardFocusActive ? Math.min(dt, cardPreviewLeft) : 0;
+  const battleTime = dt - focused * (1 - cardFocusSpeed);
+  cardFocusRest = Math.max(0, cardFocusRest - battleTime);
+  if (cardPreviewLeft > 0) {
+    cardPreviewLeft = Math.max(0, cardPreviewLeft - dt);
+    $('cardTray').style.setProperty('--preview-left', `${100 * cardPreviewLeft / cardPreviewDuration}%`);
+    if (cardPreviewLeft === 0) {
+      stopCardFocus();
+      showCardPreview();
+    }
+  }
+  return battleTime;
+}
+
 function playCard(slot) {
-  if (mode !== 'run') return;
+  if (mode !== 'run' || respawnLeft > 0) return;
   const key = hand[slot], card = rallyCards[key];
   if (key === 'mirror' && !lastCard) {
     say('Play another card before Mirror Magic.');
@@ -76843,6 +76980,7 @@ function playCard(slot) {
     say(`Need ${card.cost} mana for ${card.name}.`);
     return;
   }
+  clearCardPreview();
   mana -= card.cost;
   hand[slot] = drawCard();
   discardPile.push(key);
@@ -76948,6 +77086,7 @@ function chainLightning() {
 
 function healingRain() {
   life = Math.min(100, life + 16);
+  healRabbit(2);
   ring({ x: 0, z: 0 }, '#9ef5a3', 2.2, .55);
   for (const ally of helpers) {
     if (ally.kind !== 'guardian' || ally.armor) continue;
@@ -77031,5 +77170,122 @@ function equip(key) {
   say(`${rallyCards[key].name} drawn · ${names[phase]}`);
 }
 
-[...$('hand').children].forEach((button, slot) => button.onclick = () => playCard(slot));
+[...$('hand').children].forEach((button, slot) => button.onclick = () => chooseCard(slot));
+$('openDeck').onclick = openDeck;
+
+const maxRabbitHealth = 6;
+const rabbitProtectionTime = 1.5;
+const rabbitRespawnTime = 3;
+const slamRadius = 2.35;
+const slamColor = '#ff635c';
+let rabbitHealth = maxRabbitHealth;
+let rabbitProtection = 0;
+let respawnLeft = 0;
+
+function resetRabbit() {
+  rabbitHealth = maxRabbitHealth;
+  rabbitProtection = 0;
+  respawnLeft = 0;
+  avatar.visible = true;
+  heroMark.visible = true;
+  heroMark.material = material('#ffe799', false);
+  renderRabbitHealth();
+}
+
+function renderRabbitHealth() {
+  const health = $('rabbitHealth');
+  const label = respawnLeft > 0
+    ? `Rabbit respawns in ${Math.ceil(respawnLeft)} seconds`
+    : `Rabbit has ${rabbitHealth / 2} of 3 hearts`;
+  health.setAttribute('aria-label', label);
+  $('rabbitRespawn').textContent = respawnLeft > 0 ? `Back in ${Math.ceil(respawnLeft)}s` : '';
+  [...$('rabbitHearts').children].forEach((heart, index) => {
+    heart.dataset.fill = Math.max(0, Math.min(2, rabbitHealth - index * 2));
+  });
+}
+
+function healRabbit(amount) {
+  if (respawnLeft > 0) return;
+  rabbitHealth = Math.min(maxRabbitHealth, rabbitHealth + amount);
+  renderRabbitHealth();
+}
+
+function hurtRabbit(amount, source) {
+  if (respawnLeft > 0 || rabbitProtection > 0) return false;
+  rabbitHealth = Math.max(0, rabbitHealth - amount);
+  ring(avatar.position, '#ff8d84', .84, .28);
+  noise(185, .16, 'triangle', .065);
+  if (rabbitHealth === 0) {
+    respawnLeft = rabbitRespawnTime;
+    avatar.visible = false;
+    heroMark.visible = false;
+    clearCardPreview();
+    controlsOff();
+    renderMana();
+    say('Rabbit knocked out! Back in 3s.', rabbitRespawnTime);
+  } else {
+    rabbitProtection = rabbitProtectionTime;
+    const offset = avatar.position.clone().sub(source);
+    if (offset.lengthSq() < .001) offset.set(0, 0, 1);
+    avatar.position.addScaledVector(offset.normalize(), .8);
+    bound(avatar.position, 6.35);
+    target = null;
+    heroMark.material = material('#9de6ff', false);
+    say(amount === 2 ? 'Mist King slam! −1 heart' : 'Ouch! −½ heart', 1.15);
+  }
+  hud();
+  return true;
+}
+
+function stepRabbitStatus(dt) {
+  if (rabbitProtection > 0) {
+    rabbitProtection = Math.max(0, rabbitProtection - dt);
+    if (rabbitProtection === 0) heroMark.material = material('#ffe799', false);
+  }
+  if (respawnLeft <= 0) return;
+  respawnLeft = Math.max(0, respawnLeft - dt);
+  if (respawnLeft > 0) return;
+  resetRabbit();
+  rabbitProtection = rabbitProtectionTime;
+  heroMark.material = material('#9de6ff', false);
+  avatar.position.set(0, 0, 1.45);
+  controlsOff();
+  hud();
+  renderMana();
+  say('Rabbit is back!', 1.5);
+}
+
+function checkRabbitContact() {
+  if (respawnLeft > 0 || rabbitProtection > 0) return;
+  for (const foe of foes) {
+    if (foe.freeze > 0) continue;
+    const radius = foe.kind === 'boss' ? .82 : .56;
+    if (avatar.position.distanceToSquared(foe.obj.position) >= radius * radius) continue;
+    hurtRabbit(1, foe.obj.position);
+    return;
+  }
+}
+
+function beginSlam(foe) {
+  const center = foe.obj.position;
+  foe.wind = 2;
+  foe.ring = new THREE.Group();
+  foe.ring.position.copy(center);
+  piece(foe.ring, 'ring', slamColor, 0, .10, 0, slamRadius, slamRadius, slamRadius, Math.PI / 2, 0, 0, false);
+  const fill = piece(foe.ring, 'disk', slamColor, 0, .07, 0, slamRadius, 1, slamRadius, 0, 0, 0, false);
+  fill.material = new THREE.MeshBasicMaterial({ color: slamColor, transparent: true, opacity: .31, depthWrite: false });
+  foe.ring.userData.fill = fill;
+  world.add(foe.ring);
+  say('Mist King slam! Leave the red circle or use Pulse.', 2);
+}
+
+function resolveSlam(foe) {
+  const center = foe.ring.position.clone();
+  discardTelegraph(foe);
+  foe.skill = 8;
+  life = Math.max(0, life - 12);
+  ring(center, slamColor, slamRadius, .45);
+  const hit = avatar.position.distanceToSquared(center) <= slamRadius * slamRadius && hurtRabbit(2, center);
+  if (!hit) say('The lantern took a heavy hit!', 1.4);
+}
 </script></body></html>

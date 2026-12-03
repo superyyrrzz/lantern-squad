@@ -12,18 +12,44 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 #manaCount{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
 #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #hand button{position:relative;text-align:left;min-width:0;min-height:91px;padding:5px 6px 7px;border:1px solid #d5bc8290;border-radius:8px;background:linear-gradient(#3c4562,#272c43);color:#fff0cd}
-#hand button[aria-disabled=true]{border-color:#8096a060;background:#273849;color:#e0e9e4}
+#hand button[data-ready=false]{border-color:#8096a060;background:#273849;color:#e0e9e4}
 #hand button:active{background:#574770}
+#hand button[aria-pressed=true]{border-color:#ead3ff;box-shadow:inset 0 0 0 1px #ead3ff;background:#54446d;color:#fff0cd}
+#cardStatus{position:relative;overflow:hidden;margin:0 3px 5px;padding-bottom:3px;color:#e5d8fb;font-size:11px;line-height:1.2;min-height:1.5em}
+#cardTray[data-focus=true] #cardStatus::after{content:"";position:absolute;left:0;bottom:0;width:var(--preview-left,100%);height:2px;border-radius:2px;background:#c9abff}
+#openDeck{min-height:32px;flex:none;border:1px solid #b9a2ff88;border-radius:6px;padding:3px 8px;background:#44395e;color:#faf1ff;font-size:12px;font-weight:750;white-space:nowrap}
+.deck-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.deck-heading button{flex:none}
+.deck-list{padding:0;margin:0;list-style:none;display:grid;gap:6px}
+.deck-list li{display:flex;gap:10px;padding:8px 10px;border:1px solid #b9a2ff45;border-radius:8px;background:#192c3e}
+.deck-art{flex:none;width:24px;font-size:18px}
+.deck-cost{display:inline-block;margin-left:8px;color:#d6c5ff;font-size:12px}
+.deck-list small{display:block;margin-top:4px;color:#cbdcd9;line-height:1.25}
 .card-art{display:block;font-size:17px;line-height:20px}
 .card-price{position:absolute;right:5px;top:5px;background:#aa8ce9;color:#1d1236;font:bold 12px/18px ui-monospace,monospace;text-align:center;width:18px;border-radius:5px}
 #hand strong,#hand small{display:block}
 #hand strong{font-size:12px;line-height:1.2;margin:3px 0}
 #hand small{font-size:11px;line-height:1.15}
+#rabbitHealth{position:relative;min-width:62px}
+#rabbitHearts{display:flex;gap:3px;line-height:1.3;font-size:18px}
+#rabbitHearts span{color:#61717a}
+#rabbitHearts [data-fill="2"]{color:#ff8e96}
+#rabbitHearts [data-fill="1"]{background:linear-gradient(90deg,#ff8e96 50%,#61717a 50%);background-clip:text;color:transparent}
+#rabbitRespawn{display:none;position:absolute;top:100%;left:0;white-space:nowrap;font-size:11px;color:#ffd7d8;background:#36222d;padding:1px 5px;border-radius:4px}
+#rabbitRespawn:not(:empty){display:block}
+@media(max-width:430px) and (orientation:portrait){
+  body:not([data-state=home]) .hud{gap:8px}
+  .hud .health{width:82px}
+  .hud strong{font-size:17px}
+}
 @media(orientation:landscape) and (max-height:600px){
   body:not([data-state=home]) #cardControls{display:contents}
-  #cardTray{position:absolute;right:2%;width:clamp(140px,22%,195px);top:8px;z-index:2}
+  #cardTray{position:absolute;right:2%;width:clamp(140px,22%,195px);top:8px;max-height:calc(100% - 16px);overflow-y:auto;z-index:2}
+  .mana{display:grid;grid-template-columns:1fr auto auto;gap:4px}
+  .mana-track{grid-column:1/-1;grid-row:2}
+  #openDeck{padding-inline:4px}
   #hand{grid-template-columns:1fr}
   #hand button{min-height:52px;padding-left:30px;padding-right:24px}
   .card-art{position:absolute;left:5px;top:9px}
-  body:not([data-state=home]) .battlefoot{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));margin:0}
+  body:not([data-state=home]) .battlefoot{position:absolute;right:max(164px,26%);bottom:max(10px,env(safe-area-inset-bottom));margin:0}
 }
