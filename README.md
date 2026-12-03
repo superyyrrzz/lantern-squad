@@ -1,11 +1,12 @@
-# Lantern Squad · 灯火小队
+# Lantern Squad: Firefly Watch
 
 A short, single-player island defense game built with HTML and Three.js.
 
 ## Play
 
 Open `index.html` in a browser. No installation or internet connection is required.
-For a phone or iPad on the same trusted Wi-Fi, run `手机同网试玩.command` on a Mac with Python 3 and open the address it prints. Stop sharing with Ctrl+C.
+
+To play on a phone or iPad, connect it to the same trusted Wi-Fi network as your Mac. Double-click `Play-on-WiFi.command` on the Mac (requires Python 3), then open the displayed mobile address in your device's browser. Press Ctrl+C on the Mac to stop sharing.
 
 ## Develop
 

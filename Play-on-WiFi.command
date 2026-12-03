@@ -19,12 +19,12 @@ class Game(http.server.BaseHTTPRequestHandler):
         self.wfile.write(page)
 
 server = http.server.ThreadingHTTPServer(('0.0.0.0', 0), Game)
-print('仅在信任的家庭 Wi-Fi 中使用。手机、iPad 与此电脑连接同一 Wi-Fi。')
+print('Use only on trusted Wi-Fi. Connect your phone or iPad to the same network as this Mac.')
 for device in ('en0', 'en1', 'en2'):
     address = subprocess.run(['/usr/sbin/ipconfig', 'getifaddr', device], capture_output=True, text=True).stdout.strip()
     if address:
-        print(f'在手机或 iPad 的浏览器打开：http://{address}:{server.server_port}/')
-print(f'电脑本机：http://localhost:{server.server_port}/\n关闭窗口或按 Ctrl+C 停止共享。', flush=True)
+        print(f'On your phone or iPad, open http://{address}:{server.server_port}/')
+print(f'On this Mac, open http://localhost:{server.server_port}/\nClose this window or press Ctrl+C to stop sharing.', flush=True)
 try:
     server.serve_forever()
 except KeyboardInterrupt:
