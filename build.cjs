@@ -6,6 +6,6 @@ const engine = `/*! ${read('vendor/three/LICENSE')} */\nwindow.THREE=(()=>{const
 const output = read('src/shell.html')
   .replace('/*STYLE*/', () => read('src/style.css'))
   .replace('/*ENGINE*/', () => engine)
-  .replace('/*GAME*/', () => ['scene.js', 'game.js', 'cards.js', 'player.js'].map(name => read('src/' + name)).join('\n'));
+  .replace('/*GAME*/', () => ['scene.js', 'game.js', 'cards.js', 'player.js', 'replay.js'].map(name => read('src/' + name)).join('\n'));
 
 fs.writeFileSync(path.join(__dirname, 'index.html'), output);

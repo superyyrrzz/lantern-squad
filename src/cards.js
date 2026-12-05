@@ -17,6 +17,8 @@ const draftPools = [
 ];
 const hand = [], drawPile = [], discardPile = [], drafted = new Set();
 const manaMax = 6, manaPerSecond = 0.35;
+const manaCells = $('manaCells');
+manaCells.innerHTML = Array.from({ length: manaMax }, () => '<i aria-hidden="true"></i>').join('');
 const cardPreviewDuration = 3.5, cardFocusSpeed = 0.25, cardFocusCooldown = 7;
 let mana = 3, lastCard = null;
 let selectedCardSlot = null, cardPreviewLeft = 0, cardFocusRest = 0, cardFocusActive = false;
@@ -42,8 +44,10 @@ function resetCards() {
   clearCardPreview();
   cardFocusRest = 0;
   drafted.clear();
-  hand.splice(0, hand.length, 'bee', 'frost', 'lightning');
-  drawPile.splice(0, drawPile.length, 'heal', 'bee', 'frost', 'lightning', 'heal');
+  const deck = starterDecks[starterKey];
+  hand.splice(0, hand.length, ...deck.opening);
+  drawPile.splice(0, drawPile.length, ...deck.reserve);
+  shuffleCards(drawPile);
   discardPile.length = 0;
   renderHand();
 }
@@ -62,11 +66,26 @@ function renderHand() {
   const deckSize = hand.length + drawPile.length + discardPile.length;
   $('openDeck').textContent = `Deck · ${deckSize}`;
   $('openDeck').setAttribute('aria-label', `View deck, ${deckSize} cards`);
+  renderDeckStrip();
   renderMana();
 }
 
-function openDeck() {
+function renderDeckStrip() {
+  const counts = new Map();
+  for (const key of [...hand, ...drawPile, ...discardPile]) counts.set(key, (counts.get(key) || 0) + 1);
+  const strip = $('openDeckStrip');
+  const entries = Object.keys(rallyCards).filter(key => counts.has(key));
+  strip.innerHTML = entries.map(key => {
+    const count = counts.get(key);
+    const card = rallyCards[key];
+    return `<span title="${card.name} ×${count}" aria-hidden="true">${card.art}${count > 1 ? `<small>×${count}</small>` : ''}</span>`;
+  }).join('');
+  strip.setAttribute('aria-label', `View deck. ${entries.map(key => `${counts.get(key)} ${rallyCards[key].name}`).join(', ')}`);
+}
+
+function openDeck(event) {
   if (mode !== 'run') return;
+  const opener = event.currentTarget;
   const groups = [
     { label: 'In hand', cards: hand },
     { label: 'To draw', cards: drawPile },
@@ -91,18 +110,22 @@ function openDeck() {
     <p>${deckSize} cards. Played cards shuffle back in when the draw pile runs out.</p>
     <ul class="deck-list">${rows}</ul>`);
   $('dialog').scrollTop = 0;
-  $('closeDeck').onclick = closeDeck;
+  $('closeDeck').onclick = () => closeDeck(opener);
 }
 
-function closeDeck() {
+function closeDeck(opener) {
   hideDialog();
   setMode('run');
-  $('openDeck').focus({ preventScroll: true });
+  opener.focus({ preventScroll: true });
 }
 
 function renderMana() {
-  $('manaCount').textContent = `${Math.floor(mana)} / ${manaMax}`;
-  $('manaFill').style.width = `${100 * mana / manaMax}%`;
+  manaCells.setAttribute('aria-label', `${Math.floor(mana)} of ${manaMax} mana`);
+  [...manaCells.children].forEach((cell, index) => {
+    const fill = clamp(mana - index, 0, 1);
+    cell.style.setProperty('--mana-fill', `${fill * 100}%`);
+    cell.toggleAttribute('data-full', fill === 1);
+  });
   [...$('hand').children].forEach((button, slot) => {
     const key = hand[slot];
     button.dataset.ready = canPlayCard(key);
@@ -352,7 +375,8 @@ function draft() {
   choiceSet = pool.slice(0, 3);
   if (phase === 1 && drafted.has('egg') && !choiceSet.includes('fire')) choiceSet[0] = 'fire';
   if (phase === 2 && !choiceSet.includes('dragon')) choiceSet[0] = 'dragon';
-  showDialog(`<h2 id="modalTitle">Add a card to your deck</h2><p>It joins your hand next wave. Auto-pick in <span id="autoPick">9</span>s.</p><div class="choices">${choiceSet.map(key => {
+  const nextWave = currentWavePreview(phase + 1);
+  showDialog(`<h2 id="modalTitle">Add a card to your deck</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><p>Auto-pick in <span id="autoPick">9</span>s.</p><div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
     return `<button class="choice" data-pick="${key}"><span aria-hidden="true">${card.art}</span><span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
   }).join('')}</div>`);
@@ -374,8 +398,9 @@ function equip(key) {
   setMode('run');
   renderHand();
   hud();
-  say(`${rallyCards[key].name} drawn · ${names[phase]}`);
+  say(`${currentWavePreview(phase).title} · ${rallyCards[key].name} drawn`);
 }
 
 [...$('hand').children].forEach((button, slot) => button.onclick = () => chooseCard(slot));
 $('openDeck').onclick = openDeck;
+$('openDeckStrip').onclick = openDeck;

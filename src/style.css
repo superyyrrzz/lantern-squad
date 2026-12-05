@@ -7,9 +7,24 @@ body:not([data-state=home]) #cardControls{display:block}
 #cardTray{pointer-events:auto;padding:7px;border:1px solid #ad99d765;border-radius:13px;background:#152537ef}
 body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 .mana{display:flex;align-items:center;gap:8px;color:#ded2ff;font-size:13px;margin:0 3px 5px}
-.mana-track{flex:1;height:8px;border-radius:8px;background:#453a63;overflow:hidden}
-.mana-track i{display:block;width:50%;height:100%;background:#b9a2ff}
-#manaCount{font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.mana-track{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;min-width:0}
+.mana-track i{height:10px;border:1px solid #ad99d766;border-radius:3px;background:linear-gradient(90deg,#b9a2ff var(--mana-fill,0%),#352d4d 0)}
+.mana-track i[data-full]{background:#b9a2ff;box-shadow:0 0 6px #ab86ff44}
+.battleStatus{min-width:0;display:grid;gap:4px;justify-items:start}
+#sparkPouch{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #ebbf6c55;border-radius:9px;background:#10272ee8;color:#f7da98}
+#sparkPouch small{font-size:11px;font-weight:750}
+#sparkSlots{display:flex;gap:4px}
+#sparkSlots svg{width:15px;height:18px;color:#9b875f;fill:transparent}
+#sparkSlots svg[data-filled]{color:#ffe6a1;fill:#d39a39;filter:drop-shadow(0 0 3px #ffcb60aa)}
+#sparkPouch[data-full]{border-color:#ffda78;background:#3b3325}
+.battleStatus #hint{max-width:100%;padding:3px 7px;font-size:11px}
+.battleStatus #hint:empty{display:none}
+#waveSteps{display:flex;gap:4px;margin-top:3px}
+#waveSteps i{width:8px;height:8px;border:1px solid #a2c7b983;border-radius:2px}
+#waveSteps i[data-step=done]{background:#8cd1ba;border-color:#8cd1ba}
+#waveSteps i[data-step=current]{background:#ffda78;border-color:#ffda78;box-shadow:0 0 5px #ffda7880}
+#burst{position:relative;overflow:hidden}
+#burst:disabled::after{content:"";position:absolute;bottom:0;left:0;width:var(--pulse-ready,0%);height:4px;background:#ffda78}
 #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #hand button{position:relative;text-align:left;min-width:0;min-height:91px;padding:5px 6px 7px;border:1px solid #d5bc8290;border-radius:8px;background:linear-gradient(#3c4562,#272c43);color:#fff0cd}
 #hand button[data-ready=false]{border-color:#8096a060;background:#273849;color:#e0e9e4}
@@ -25,6 +40,13 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 .deck-art{flex:none;width:24px;font-size:18px}
 .deck-cost{display:inline-block;margin-left:8px;color:#d6c5ff;font-size:12px}
 .deck-list small{display:block;margin-top:4px;color:#cbdcd9;line-height:1.25}
+#openDeckStrip{display:flex;gap:5px;align-items:center;width:100%;min-height:27px;margin:0 0 4px;padding:2px 5px;border:1px solid #b9a2ff45;border-radius:5px;background:#262c45;text-align:left;white-space:nowrap;overflow-x:auto}
+#openDeckStrip span{display:inline-flex;align-items:center;gap:1px;font-size:13px}
+#openDeckStrip small{color:#e4d8ff;font-size:10px}
+.starter-choice:disabled{opacity:.64;cursor:default}
+.starter-back{margin-top:12px}
+#dialog .wave-preview{padding:7px 10px;margin:7px 0;border-left:3px solid #c5adff;background:#303f54;color:#eae0ff}
+#dialog .result-reward{color:var(--gold);font-weight:750}
 .card-art{display:block;font-size:17px;line-height:20px}
 .card-price{position:absolute;right:5px;top:5px;background:#aa8ce9;color:#1d1236;font:bold 12px/18px ui-monospace,monospace;text-align:center;width:18px;border-radius:5px}
 #hand strong,#hand small{display:block}
@@ -43,9 +65,10 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
   .hud strong{font-size:17px}
 }
 @media(orientation:landscape) and (max-height:600px){
+  #homeBest{display:block;margin:8px 0 0;text-align:left}
   body:not([data-state=home]) #cardControls{display:contents}
   #cardTray{position:absolute;right:2%;width:clamp(140px,22%,195px);top:8px;max-height:calc(100% - 16px);overflow-y:auto;z-index:2}
-  .mana{display:grid;grid-template-columns:1fr auto auto;gap:4px}
+  .mana{display:grid;grid-template-columns:1fr auto;gap:4px}
   .mana-track{grid-column:1/-1;grid-row:2}
   #openDeck{padding-inline:4px}
   #hand{grid-template-columns:1fr}
