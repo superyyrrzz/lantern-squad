@@ -401,6 +401,6 @@ function equip(key) {
   say(`${currentWavePreview(phase).title} · ${rallyCards[key].name} drawn`);
 }
 
-[...$('hand').children].forEach((button, slot) => button.onclick = () => chooseCard(slot));
+[...$('hand').children].forEach((button, slot) => bindBattleTap(button, () => chooseCard(slot)));
 $('openDeck').onclick = openDeck;
 $('openDeckStrip').onclick = openDeck;

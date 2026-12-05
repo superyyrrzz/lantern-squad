@@ -24,6 +24,7 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 #waveSteps i[data-step=done]{background:#8cd1ba;border-color:#8cd1ba}
 #waveSteps i[data-step=current]{background:#ffda78;border-color:#ffda78;box-shadow:0 0 5px #ffda7880}
 #burst{position:relative;overflow:hidden}
+#hand button,#burst{touch-action:none}
 #burst:disabled::after{content:"";position:absolute;bottom:0;left:0;width:var(--pulse-ready,0%);height:4px;background:#ffda78}
 #hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #hand button{position:relative;text-align:left;min-width:0;min-height:91px;padding:5px 6px 7px;border:1px solid #d5bc8290;border-radius:8px;background:linear-gradient(#3c4562,#272c43);color:#fff0cd}
