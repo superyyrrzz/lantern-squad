@@ -1,19 +1,19 @@
 const starterDecks = {
   swarm: {
-    name: 'Swarm', art: '🐝', description: 'Play two Scout Bees together to summon a Queen.',
+    name: 'Swarm', description: 'Play two Scout Bees together to summon a Queen.',
     opening: ['bee', 'bee', 'heal'], reserve: ['bee', 'bee', 'frost', 'lightning', 'heal'],
   },
   storm: {
-    name: 'Storm', art: '⚡', description: 'Save 6 mana to freeze foes, then hit them with Lightning.',
+    name: 'Storm', description: 'Save 6 mana to freeze foes, then hit them with Lightning.',
     opening: ['frost', 'lightning', 'heal'], reserve: ['bee', 'frost', 'frost', 'lightning', 'heal'],
   },
   guardian: {
-    name: 'Guardian', art: '🐻', description: 'Summon a Guardian, then armor it with Healing Rain.',
+    name: 'Guardian', description: 'Summon a Guardian, then armor it with Healing Rain.',
     opening: ['guardian', 'heal', 'bee'], reserve: ['guardian', 'heal', 'heal', 'bee', 'frost'],
     requirement: 'Defeat the Mist King to unlock.',
   },
   hatchery: {
-    name: 'Egg & Fire', art: '🐉', description: 'Play a Mystery Egg, then hatch a dragon with Fireburst.',
+    name: 'Egg & Fire', description: 'Play a Mystery Egg, then hatch a dragon with Fireburst.',
     opening: ['egg', 'fire', 'heal'], reserve: ['egg', 'egg', 'fire', 'fire', 'bee'],
     requirement: 'Finish a run with Swarm, Storm, and Guardian to unlock.',
   },
@@ -54,7 +54,7 @@ function chooseStarter() {
     const unlocked = deckUnlocked(key);
     const description = unlocked ? deck.description : deck.requirement;
     return `<button type="button" class="choice starter-choice" data-starter="${key}" ${unlocked ? '' : 'disabled'}>
-      <span aria-hidden="true">${unlocked ? deck.art : '🔒'}</span>
+      ${unlocked ? cardPortrait(deck.opening[0]) : '<span aria-hidden="true">🔒</span>'}
       <span><b>${deck.name}</b><small>${description}</small></span></button>`;
   }).join('');
   showDialog(`<h2 id="modalTitle">Choose a starting deck</h2><div class="choices">${options}</div>

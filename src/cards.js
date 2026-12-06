@@ -61,13 +61,17 @@ function renderHand() {
     button.dataset.card = key;
     button.dataset.name = shownName;
     button.setAttribute('aria-label', `${shownName}, ${card.cost} mana. ${card.text}`);
-    button.innerHTML = `<span class="card-art" aria-hidden="true">${card.art}</span><span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
+    button.innerHTML = `${cardPortrait(key, 'card-art')}<span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
   }
   const deckSize = hand.length + drawPile.length + discardPile.length;
   $('openDeck').textContent = `Deck · ${deckSize}`;
   $('openDeck').setAttribute('aria-label', `View deck, ${deckSize} cards`);
   renderDeckStrip();
   renderMana();
+}
+
+function cardPortrait(key, className = 'choice-art') {
+  return `<span class="${className}" data-portrait="${key}" aria-hidden="true"><span>${rallyCards[key].art}</span></span>`;
 }
 
 function renderDeckStrip() {
@@ -378,7 +382,7 @@ function draft() {
   const nextWave = currentWavePreview(phase + 1);
   showDialog(`<h2 id="modalTitle">Add a card to your deck</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><p>Auto-pick in <span id="autoPick">9</span>s.</p><div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
-    return `<button class="choice" data-pick="${key}"><span aria-hidden="true">${card.art}</span><span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
+    return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
   }).join('')}</div>`);
   document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => equip(button.dataset.pick));
   noise(930, .22);
