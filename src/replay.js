@@ -19,9 +19,9 @@ const starterDecks = {
   },
 };
 const wavePatterns = {
-  steady: { title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.85 },
-  runners: { title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 4.25 },
-  heavy: { title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.9 },
+  steady: { title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.35 },
+  runners: { title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 3.8 },
+  heavy: { title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.6 },
 };
 let starterKey = 'swarm';
 let runPatterns = [];
@@ -93,12 +93,12 @@ function spawnWaveGroup() {
   }
   const angle = Math.random() * tau;
   if (pattern === wavePatterns.runners) {
-    spawn('fast', angle);
-    if (foes.length < 18) spawn('fast', angle + Math.PI);
+    spawn('fast', angle, 5.7);
+    if (foes.length < 18) spawn('fast', angle + Math.PI, 5.7);
   } else if (pattern === wavePatterns.heavy) {
-    spawn('brute', angle);
+    spawn('brute', angle, 5.4);
   } else {
-    spawn('mob', angle);
+    spawn('mob', angle, 5.5);
   }
   return pattern.interval;
 }

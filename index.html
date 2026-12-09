@@ -149,15 +149,61 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
   .card-art::before{width:64px}
   .choice-art{width:38px}
 }
+
+#rotateHint,#steerPad{display:none}
+#fieldCoins{color:var(--gold);font-weight:800;font-size:12px;padding:2px 7px;background:#211f45df;border-radius:6px}
+.workshop-title{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);font-size:13px;margin:4px 0 8px}
+.workshop-title span{font-size:11px;color:#ddd5ff}
+.gear-options{display:grid;gap:5px}
+.gear-choice{padding:7px;text-align:left}
+.gear-choice:disabled{opacity:.5}
+.gear-choice.equipped{opacity:1;border-color:#ffe493;background:#554267}
+#dialog #shopMessage{margin:6px 0;font-size:12px}
+.pit-stop{display:grid;gap:12px}
+#dialog:has(.pit-stop){width:min(680px,100%)}
+@media(min-width:600px){
+  .pit-stop{grid-template-columns:1fr 1fr;align-items:start}
+  .pit-stop .choice{min-height:48px;padding:5px 8px;gap:7px}
+  .pit-stop .choices{gap:5px;margin-top:0}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:600px){
+  body[data-state=home] #rotateHint{display:block;order:8;font-size:12px;color:#e6dbff;margin:6px 12px 0;text-align:center}
+}
+@media(orientation:landscape) and (max-height:600px){
+  body:not([data-state=home]) main{--right-rail:clamp(145px,26%,215px);--left-rail:clamp(83px,16%,130px)}
+  #dialog:has(.pit-stop){padding:12px 16px}
+  #dialog:has(.pit-stop) h2{margin:0 0 5px;font-size:20px}
+  #dialog:has(.pit-stop) .wave-preview{margin:4px 0;padding:4px 8px;font-size:12px;line-height:1.3}
+  .pit-stop .choice small{font-size:11px;line-height:1.2}
+  .pit-stop .choice b{font-size:13px}
+  .pit-stop .choice-art{width:30px}
+  .pit-stop .workshop-title{margin:3px 0 5px}
+  body:not([data-state=home]) #stage{left:var(--left-rail);right:var(--right-rail);top:0;bottom:0}
+  body:not([data-state=home]) #steerPad{display:grid;position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:16px;width:clamp(70px,13vw,103px);aspect-ratio:1;place-content:center;justify-items:center;border:2px solid #a398ec88;border-radius:50%;background:#252653b0;color:#e9dbff;touch-action:none;user-select:none}
+  #steerPad span{font-size:28px;line-height:1}
+  #steerPad small{font-size:10px;margin-top:4px}
+  #stick.active{z-index:4}
+  body:not([data-state=home]) .hud{left:max(8px,env(safe-area-inset-left));top:6px;gap:4px;padding:6px}
+  .hud strong{font-size:16px}
+  .hud small{font-size:10px}
+  #rabbitHearts{font-size:15px}
+  #cardTray{right:max(5px,env(safe-area-inset-right));width:calc(var(--right-rail) - 9px);padding:5px;top:5px;max-height:calc(100% - 68px - env(safe-area-inset-bottom))}
+  body:not([data-state=home]) .battlefoot{left:calc(var(--left-rail) + 4px);right:max(5px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom))}
+  #burst{min-height:44px;width:clamp(136px,23vw,206px);justify-content:center;flex:none;padding:4px 6px}
+  #notice.show{top:7px;width:min(46%,360px);font-size:13px}
+  #hand button{min-height:44px;padding-block:3px}
+  #hand small{font-size:10px;line-height:1.12}
+  #hand strong{font-size:11px}
+}
 </style></head>
 <body data-state="home"><svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="lamp" viewBox="0 0 32 32"><path d="M12 8V6a4 4 0 0 1 8 0v2M8 10l4-3h8l4 3M7 11h18M9 12l2 13h10l2-13M9 27h14M13 29h6"/><path d="M16 13c2 4 4 5 3 8-1 3-5 3-6 0-1-3 2-5 3-8Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol><symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol><symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.7 2.7 0 1 1 4 2.4Q12 12.3 12 14m0 2v.5"/></symbol><symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 6v6l4 2"/></symbol><symbol id="cards" viewBox="0 0 24 24"><path d="m3 7 5-2m-5 2 3 13 5-1m-2-15 11-1 1 15-11 1zM13 11l2-3 2 3-2 3z"/></symbol><symbol id="solo" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-8 14-8 14 0z"/></symbol><symbol id="play" viewBox="0 0 24 24"><path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol><symbol id="bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8L21 9h-8z" fill="currentColor" stroke="none"/></symbol><symbol id="peak" viewBox="0 0 24 24"><path d="m2 18 7-12 4 7 3-5 6 10zM6 11l3 2 2-3"/></symbol><symbol id="bee" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="8" ry="5"/><path d="M9 10V6a3 3 0 0 1 6 0l-3 4m-2 0v8m4-8v8m5-4h3"/></symbol><symbol id="frost" viewBox="0 0 24 24"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></symbol><symbol id="gem" viewBox="0 0 24 24"><path d="m12 2 7 10-7 10-7-10zM12 2v20"/></symbol></defs></svg>
 <div class="sky"></div><div class="stars"></div><div class="horizon"></div>
 <header><div class="brand"><span class="crest"><svg><use href="#lamp"/></svg></span><span>Lantern Squad<small>ISLAND GUARDIANS</small></span></div><nav><button id="audio" class="round" aria-label="Turn sound on"></button><button id="guide" class="round" aria-label="How to play"></button><button id="pauseBtn" class="round" aria-label="Pause game"></button></nav></header>
-<main><section id="intro"><div class="chapter"><i></i> LANTERN SQUAD</div><h1>Firefly <span>Watch</span></h1><p class="story">Summon your squad. Defend the lantern.</p><div class="traits"><b data-icon="clock">~3 min</b><b data-icon="cards">4 waves</b><b data-icon="solo">Solo</b></div><button id="start" class="gold"><svg><use href="#play"/></svg>Play now</button><div class="entrynote" id="homeBest"></div></section>
+<main><p id="rotateHint">↻ Turn your phone sideways for two-thumb controls</p><div id="steerPad" aria-hidden="true"><span>✥</span><small>Move</small></div><section id="intro"><div class="chapter"><i></i> LANTERN SQUAD</div><h1>Firefly <span>Watch</span></h1><p class="story">Summon your squad. Defend the lantern.</p><div class="traits"><b data-icon="clock">~3 min</b><b data-icon="cards">4 waves</b><b data-icon="solo">Solo</b></div><button id="start" class="gold"><svg><use href="#play"/></svg>Play now</button><div class="entrynote" id="homeBest"></div></section>
 <div id="theatre"><div class="orbit"></div><div id="stage" role="img" aria-label="Firefly Grove with a rabbit guarding the lantern at the center"></div><div class="location"><span class="locIcon"><svg><use href="#peak"/></svg></span><span><small>LOCATION</small>Firefly Grove</span></div></div>
-<div class="hud"><div class="wave"><small id="waveName">Wave 1</small><strong id="clock">00:32</strong><div id="waveSteps" aria-hidden="true"></div></div><div class="health"><small>Lantern <b id="healthValue">100%</b></small><div><i id="hpBar"></i></div></div><div id="rabbitHealth" role="img" aria-label="Rabbit has 3 of 3 hearts"><small>Rabbit</small><div id="rabbitHearts" aria-hidden="true"><span data-fill="2">♥</span><span data-fill="2">♥</span><span data-fill="2">♥</span></div><span id="rabbitRespawn" aria-hidden="true"></span></div><div class="score"><small>Score</small><strong id="points">0</strong></div></div><div id="notice" role="status"></div><div id="stick"><i></i></div><div id="cardControls"><div class="battlefoot"><div class="battleStatus"><div id="sparkPouch"><small>Sparks</small><div id="sparkSlots" role="img" aria-label="0 of 4 sparks carried"></div></div><span id="hint"></span></div><button id="burst" aria-label="Cast Pulse"><svg><use href="#bolt"/></svg><span>Pulse</span></button></div>
+<div class="hud"><div class="wave"><small id="waveName">Wave 1</small><strong id="clock">00:32</strong><div id="waveSteps" aria-hidden="true"></div></div><div class="health"><small>Lantern <b id="healthValue">100%</b></small><div><i id="hpBar"></i></div></div><div id="rabbitHealth" role="img" aria-label="Rabbit has 3 of 3 hearts"><small>Rabbit</small><div id="rabbitHearts" aria-hidden="true"><span data-fill="2">♥</span><span data-fill="2">♥</span><span data-fill="2">♥</span></div><span id="rabbitRespawn" aria-hidden="true"></span></div><div class="score"><small>Score</small><strong id="points">0</strong></div></div><div id="notice" role="status"></div><div id="stick"><i></i></div><div id="cardControls"><div class="battlefoot"><div class="battleStatus"><div id="fieldCoins" aria-label="Banked sparks">◆ 0</div><div id="sparkPouch"><small>Sparks</small><div id="sparkSlots" role="img" aria-label="0 of 4 sparks carried"></div></div><span id="hint"></span></div><button id="burst" aria-label="Cast Pulse"><svg><use href="#bolt"/></svg><span>Pulse</span></button></div>
 <div id="cardTray" aria-label="Battle cards"><div class="mana"><b>Mana</b><span class="mana-track" id="manaCells" role="img" aria-label="3 of 6 mana"></span><button type="button" id="openDeck" aria-haspopup="dialog">Deck</button></div><button type="button" id="openDeckStrip" aria-haspopup="dialog" aria-label="View deck"></button><p id="cardStatus" role="status">Tap a card to preview</p><div id="hand"><button type="button"></button><button type="button"></button><button type="button"></button></div></div></div>
 </main><footer><span><i></i> Firefly Grove <em>/</em> Night patrol</span><span>FIREFLY WATCH <em>✦</em> VOL. 01</span></footer>
 <div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalContent"></div></section></div>
@@ -76880,6 +76926,8 @@ function controlsOff(){stick=null;target=null;stickDir={x:0,z:0};keys.clear();$(
 function hud() {
   renderRabbitHealth();
   renderSparks();
+  $('fieldCoins').textContent = `◆ ${sparkCoins}`;
+  $('fieldCoins').setAttribute('aria-label', `${sparkCoins} banked sparks`);
   $('waveName').textContent = names[phase];
   [...$('waveSteps').children].forEach((step, index) => {
     step.dataset.step = index < phase ? 'done' : index === phase ? 'current' : 'next';
@@ -76905,10 +76953,10 @@ const sparkCapacity = 4;
 const pulseCooldown = 7;
 $('sparkSlots').innerHTML = Array.from({ length: sparkCapacity }, () => icon('gem')).join('');
 $('waveSteps').innerHTML = waves.map(() => '<i></i>').join('');
-function help(){if(!['home','run','pause'].includes(mode))return;guideBack=mode;setMode('help');showDialog(`<div class="eyebrow">FIELD GUIDE</div><h2 id="modalTitle">How to play</h2><ol class="steps"><li><b>Drag to move.</b> Or tap where you want to go. Your rabbit automatically shoots the nearest enemy in range, even when facing away.</li><li><b>Collect gold sparks.</b> Each spark heals half a heart. Bring sparks back to relight the lantern and recharge Pulse.</li><li><b>Watch your hearts.</b> Touching enemies knocks you back and costs half a heart. Lose all three and you return to the lantern after 3 seconds.</li><li><b>Tap Pulse</b> to push back nearby enemies.</li><li><b>Play cards with mana.</b> Tap a card to preview it, then tap again to play. You get a short slow-motion window when focus is ready. Mana refills slowly, so save it for the right moment. Freeze foes, then hit them with Chain Lightning for double damage. Pick a new card between waves. Tap Deck to see every card you have.</li><li><b>Beat the Mist King.</b> Get close and use Pulse to break his purple shield. Leave the red circle to dodge his slam or use Pulse to cancel it. Defeat him before time runs out!</li></ol><p class="tip">Keyboard: Move with WASD or arrow keys. Press Space for Pulse or 1–3 to select and confirm cards.</p><button class="gold" id="backHelp">Got it</button>`);$('backHelp').onclick=()=>{if(guideBack==='pause')pauseScreen();else{hideDialog();setMode(guideBack);(guideBack==='home'?$('guide'):$('pauseBtn')).focus({preventScroll:true})}}}$('guide').onclick=help;
+function help(){if(!['home','run','pause'].includes(mode))return;guideBack=mode;setMode('help');showDialog(`<div class="eyebrow">FIELD GUIDE</div><h2 id="modalTitle">How to play</h2><ol class="steps"><li><b>Drag to move.</b> Or tap where you want to go. Your rabbit automatically shoots the nearest enemy in range, even when facing away.</li><li><b>Collect gold sparks.</b> Each spark heals half a heart. Bring sparks back to relight the lantern, recharge Pulse, and buy upgrades between waves.</li><li><b>Watch your hearts.</b> Touching enemies knocks you back and costs half a heart. Lose all three and you return to the lantern after 3 seconds.</li><li><b>Tap Pulse</b> to push back nearby enemies.</li><li><b>Play cards with mana.</b> Tap a card to preview it, then tap again to play. You get a short slow-motion window when focus is ready. Mana refills slowly, so save it for the right moment. Freeze foes, then hit them with Chain Lightning for double damage. Pick a new card between waves. Tap Deck to see every card you have.</li><li><b>Beat the Mist King.</b> Get close and use Pulse to break his purple shield. Leave the red circle to dodge his slam or use Pulse to cancel it. Defeat him before time runs out!</li></ol><p class="tip">Keyboard: Move with WASD or arrow keys. Press Space for Pulse or 1–3 to select and confirm cards.</p><button class="gold" id="backHelp">Got it</button>`);$('backHelp').onclick=()=>{if(guideBack==='pause')pauseScreen();else{hideDialog();setMode(guideBack);(guideBack==='home'?$('guide'):$('pauseBtn')).focus({preventScroll:true})}}}$('guide').onclick=help;
 function pauseScreen(){setMode('pause');showDialog(`<div class="eyebrow">CAMPFIRE BREAK</div><h2 id="modalTitle">Game paused</h2><p>The timer and enemies will wait for you.</p><div class="actions"><button class="gold" id="resume">Resume</button><button class="secondary" id="leave">Back to camp</button></div>`);$('resume').onclick=()=>{hideDialog();setMode('run')};$('leave').onclick=home}$('pauseBtn').onclick=()=>{if(mode==='run')pauseScreen()};
 function removeItem(list,index,key='obj'){world.remove(list[index][key]);list.splice(index,1)}function clean(){for(const list of [foes,loot,shots,effects,helpers])while(list.length){if(list===foes)discardTelegraph(list.at(-1));removeItem(list,list.length-1)}}function home(){clean();resetRabbit();hideDialog();setMode('home');avatar.position.set(-1.45,0,2.35);avatar.scale.setScalar(1);avatar.rotation.y=.23;for(const obj of decor)obj.visible=true;$('notice').classList.remove('show')}
-function start(key=starterKey){if(!deckUnlocked(key))return;prepareRun(key);clean();hideDialog();for(const obj of decor)obj.visible=false;phase=0;timeLeft=waves[0];elapsed=0;life=100;score=kills=cargo=charge=0;spawnWait=1.5;fireWait=.1;beat=0;bossSpawned=false;resetRabbit();resetCards();avatar.position.set(0,0,2);avatar.scale.setScalar(1);setMode('run');spawnWait=spawnWaveGroup();hud();say(`${starterDecks[starterKey].name} · ${currentWavePreview(0).title}`,3.4);noise(740,.22)}
+function start(key=starterKey){if(!deckUnlocked(key))return;prepareRun(key);clean();hideDialog();for(const obj of decor)obj.visible=false;phase=0;timeLeft=waves[0];elapsed=0;life=100;score=kills=cargo=charge=0;spawnWait=1.5;fireWait=.1;beat=0;bossSpawned=false;resetRabbit();resetWorkshop();resetCards();avatar.position.set(0,0,2);avatar.scale.setScalar(1);setMode('run');spawnWait=spawnWaveGroup();hud();say(`${starterDecks[starterKey].name} · ${currentWavePreview(0).title}`,3.4);noise(740,.22)}
 function spawn(kind,angle=Math.random()*tau,radius=6.35){const brute=kind==='brute';const obj=character(brute?'mob':kind);obj.position.set(Math.cos(angle)*radius,0,Math.sin(angle)*radius);const boss=kind==='boss',fast=kind==='fast';if(!boss)obj.scale.setScalar(brute?1.12:fast?.64:.78);const hp=boss?46:brute?7:fast?2:phase>0?4:3;foes.push({obj,kind,hp,max:hp,speed:boss?.28:brute?.30:fast?.75:.44+phase*.03,attack:.8,freeze:0,flash:0,wind:0,skill:6,angle:Math.random()*tau,ring:null});if(boss){const foe=foes.at(-1);foe.shield=piece(obj,'ring','#e0aeff',0,.52,0,.58,.58,.58,Math.PI/2,0,0,false);bossSpawned=true;say('Get close to the Mist King and tap Pulse!',4)}}
 function addLoot(pos){if(loot.length>23)removeItem(loot,0);const obj=piece(world,'gem','#ffdb62',pos.x,.33,pos.z,.14,.23,.14,0,.2,0,false);loot.push({obj,time:18,phase:Math.random()*tau})}function ring(pos,color,size,duration){const obj=piece(world,'ring',color,pos.x,.085,pos.z,.1,.1,.1,Math.PI/2,0,0,false);effects.push({obj,size,time:duration,max:duration})}function discardTelegraph(foe){if(foe.ring){world.remove(foe.ring);foe.ring.userData.fill.material.dispose();foe.ring=null}foe.wind=0}function damage(foe,amount){if(!foes.includes(foe)||foe.shield)return;foe.hp-=amount;foe.flash=.17;if(foe.hp>0)return;discardTelegraph(foe);const pos=foe.obj.position;ring(pos,'#c8f3be',.55,.22);addLoot(pos);score+=foe.kind==='boss'?100:10;kills++;removeItem(foes,foes.indexOf(foe));noise(240,.07,'triangle',.018);if(foe.kind==='boss')end(true)}function nearest(pos,range){return foes.filter(foe=>foe.obj.position.distanceToSquared(pos)<range*range).sort((first,second)=>first.obj.position.distanceToSquared(pos)-second.obj.position.distanceToSquared(pos))}function shoot(source,foe,amount,color){const obj=piece(world,'orb',color,source.x,.55,source.z,.105,.1,.16,0,0,0,false);shots.push({obj,foe,amount,ttl:1.7});noise(560,.04,'sine',.012)}
 function end(win){if(mode!=='run')return;setMode('end');if(win)score+=Math.ceil(life);const result=recordRun(win);showDialog(`<div class="eyebrow">${win?'DAWN BREAKS':'BACK TO CAMP'}</div><h2 id="modalTitle">${win?'You kept the light alive!':life<=0?'The lantern went out':'The Mist King escaped'}</h2><p>${win?'The Mist King is gone. Firefly Grove is safe again.':life<=0?'Bring gold sparks back to the lantern to keep it lit.':'Break the purple shield with Pulse, then stay in range and leave the red circle when he charges.'}</p><div class="stats">${score} <small>pts</small></div><p class="tip">Enemies cleared: ${kills} · Personal best: ${best}</p>${result.newBest?'<p class="result-reward">New personal best!</p>':''}${result.unlocked.length?`<p class="result-reward">Unlocked ${result.unlocked.map(key=>starterDecks[key].name).join(' and ')}</p>`:''}<div class="actions"><button class="gold" id="again">Play again</button><button class="secondary" id="camp">Back to camp</button></div>`);$('again').onclick=chooseStarter;$('camp').onclick=home;noise(win?950:280,.32)}
@@ -76957,13 +77005,13 @@ function bindBattleTap(button, activate) {
 }
 
 bindBattleTap($('burst'), burst);
-function bound(pos,radius){const distance=Math.hypot(pos.x,pos.z);if(distance>radius){pos.x*=radius/distance;pos.z*=radius/distance}}function gameStep(dt){stepRabbitStatus(dt);elapsed+=dt;timeLeft-=dt;mana=Math.min(manaMax,mana+dt*manaPerSecond);charge=Math.max(0,charge-dt);fireWait-=dt;spawnWait-=dt;const pos=avatar.position;let dx=stickDir.x+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dz=stickDir.z+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);if(target&&!dx&&!dz){dx=target.x-pos.x;dz=target.z-pos.z;if(Math.hypot(dx,dz)<.11){target=null;dx=dz=0}}const speed=Math.hypot(dx,dz);if(speed&&respawnLeft<=0){pos.x+=dx/speed*dt*3.2;pos.z+=dz/speed*dt*3.2;avatar.rotation.y=Math.atan2(dx,dz)*.7;bound(pos,6.35)}avatar.userData.body.position.y=speed?Math.abs(Math.sin(elapsed*13))*.13:Math.sin(elapsed*4)*.025;
-if(spawnWait<=0&&(foes.length<18||(phase===waves.length-1&&!bossSpawned))){spawnWait=spawnWaveGroup()*(.9+Math.random()*.2)}if(respawnLeft<=0&&fireWait<=0){const targets=nearest(pos,3.85);if(targets.length){shoot(pos,targets[0],1,'#ffe07c');fireWait=.77;if(!speed)avatar.rotation.y=Math.atan2(targets[0].obj.position.x-pos.x,targets[0].obj.position.z-pos.z)}}stepAllies(dt);
+function bound(pos,radius){const distance=Math.hypot(pos.x,pos.z);if(distance>radius){pos.x*=radius/distance;pos.z*=radius/distance}}function gameStep(dt){stepRabbitStatus(dt);elapsed+=dt;timeLeft-=dt;mana=Math.min(manaMax,mana+dt*manaPerSecond);charge=Math.max(0,charge-dt);fireWait-=dt;spawnWait-=dt;const pos=avatar.position;let dx=stickDir.x+(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0),dz=stickDir.z+(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);if(target&&!dx&&!dz){dx=target.x-pos.x;dz=target.z-pos.z;if(Math.hypot(dx,dz)<.11){target=null;dx=dz=0}}const speed=Math.hypot(dx,dz);if(speed&&respawnLeft<=0){const moveSpeed=runGear.has('boots')?3.84:3.2;pos.x+=dx/speed*dt*moveSpeed;pos.z+=dz/speed*dt*moveSpeed;avatar.rotation.y=Math.atan2(dx,dz)*.7;bound(pos,6.35)}avatar.userData.body.position.y=speed?Math.abs(Math.sin(elapsed*13))*.13:Math.sin(elapsed*4)*.025;
+if(spawnWait<=0&&(foes.length<18||(phase===waves.length-1&&!bossSpawned))){spawnWait=spawnWaveGroup()*(.9+Math.random()*.2)}if(respawnLeft<=0&&fireWait<=0)fireRabbit(pos,speed>0);stepAllies(dt);
 for(const foe of foes){const fp=foe.obj.position,dist=Math.hypot(fp.x,fp.z),boss=foe.kind==='boss';foe.flash=Math.max(0,foe.flash-dt);foe.obj.userData.body.position.y=Math.abs(Math.sin(elapsed*(boss?3:6)+foe.angle))*.075+foe.flash*.8;foe.obj.rotation.y=Math.atan2(-fp.x,-fp.z);if(isFrozen(foe,dt))continue;const guard=!boss&&helpers.find(ally=>ally.kind==='guardian'&&ally.obj.position.distanceToSquared(fp)<5.76);if(guard){const offset=guard.obj.position.clone().sub(fp);if(offset.lengthSq()>.25)fp.addScaledVector(offset.normalize(),dt*foe.speed);else guard.time-=dt*(guard.armor?.5:1);continue}if(foe.wind){foe.wind-=dt;if(foe.wind<=0)resolveSlam(foe);else foe.ring.userData.fill.material.opacity=.28+Math.sin(wall*12)*.10;continue}if(dist>.99){const step=dt*foe.speed;fp.x-=fp.x/dist*step;fp.z-=fp.z/dist*step}else{foe.attack-=dt;if(foe.attack<=0){life=Math.max(0,life-(boss||foe.kind==='brute'?3:2));foe.attack=1.9;ring({x:0,z:0},'#ffc48c',1.12,.24)}if(boss){foe.skill-=dt;if(foe.skill<=0)beginSlam(foe)}}}
 if(life<=0){end(false);return}
 checkRabbitContact();
-for(let idx=shots.length-1;idx>=0;idx--){const shot=shots[idx];if(!foes.includes(shot.foe)||(shot.ttl-=dt)<=0){removeItem(shots,idx);continue}const aim=shot.foe.obj.position,proj=shot.obj.position,dx=aim.x-proj.x,dz=aim.z-proj.z,length=Math.hypot(dx,dz),step=dt*10;if(length<=step+.16){if(shot.foe.shield)ring(aim,'#dbaeff',.66,.15);damage(shot.foe,shot.amount);removeItem(shots,idx);if(mode!=='run')return}else{proj.x+=dx/length*step;proj.z+=dz/length*step;shot.obj.rotation.y=Math.atan2(dx,dz)}}for(let idx=loot.length-1;idx>=0;idx--){const drop=loot[idx],fp=drop.obj.position;drop.time-=dt;drop.obj.rotation.y+=dt*2;fp.y=.28+.1*Math.sin(elapsed*4+drop.phase);if(respawnLeft<=0&&Math.hypot(pos.x-fp.x,pos.z-fp.z)<.96&&cargo<sparkCapacity){cargo++;renderSparks();healRabbit(1);noise(980,.10);removeItem(loot,idx)}else if(drop.time<=0)removeItem(loot,idx)}if(respawnLeft<=0&&cargo&&Math.hypot(pos.x,pos.z)<1.6){life=Math.min(100,life+cargo*4);score+=cargo*3;charge=Math.max(0,charge-cargo*1.7);say('Lantern refueled',1);ring({x:0,z:0},'#fee297',1.7,.45);noise(1150,.16);cargo=0;hud()}if(life<=0){end(false);return}if(timeLeft<=0){if(phase<waves.length-1)draft();else end(false);return}beat-=dt;if(beat<=0){hud();renderMana();beat=.12}}
-const ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);function pointAt(event){const box=stage.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((event.clientX-box.left)/box.width*2-1,1-(event.clientY-box.top)/box.height*2),camera);const hit=ray.ray.intersectPlane(ground,new THREE.Vector3());if(hit)bound(hit,6.35);return hit}stage.addEventListener('pointerdown',event=>{if(mode!=='run'||respawnLeft>0||stick)return;event.preventDefault();stage.setPointerCapture(event.pointerId);stick={id:event.pointerId,x:event.clientX,y:event.clientY,drag:false};target=null;const pad=$('stick');pad.style.left=`${stick.x}px`;pad.style.top=`${stick.y}px`;pad.firstElementChild.style.transform='none';pad.classList.add('active')});stage.addEventListener('pointermove',event=>{if(!stick||stick.id!==event.pointerId)return;const dx=event.clientX-stick.x,dy=event.clientY-stick.y,dist=Math.hypot(dx,dy);if(dist>7)stick.drag=true;if(stick.drag){stickDir={x:dx/Math.max(20,dist),z:dy/Math.max(20,dist)};$('stick').firstElementChild.style.transform=`translate(${dx/Math.max(1,dist)*Math.min(24,dist)}px,${dy/Math.max(1,dist)*Math.min(24,dist)}px)`}});function pointerEnd(event){if(!stick||stick.id!==event.pointerId)return;if(!stick.drag&&event.type==='pointerup'){if(selectedCardSlot!==null)clearCardPreview();target=pointAt(event)}stick=null;stickDir={x:0,z:0};$('stick').classList.remove('active')}for(const action of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(action,pointerEnd);document.addEventListener('keydown',event=>{if(mode==='run'){const key=event.key.toLowerCase();if(['1','2','3'].includes(key)){event.preventDefault();if(!event.repeat)chooseCard(Number(key)-1);return}if([' ','arrowleft','arrowright','arrowdown','arrowup','w','a','s','d','escape'].includes(key)){event.preventDefault();if(key===' ')burst();else if(key==='escape'){if(selectedCardSlot!==null)clearCardPreview();else pauseScreen()}else{keys.add(key);target=null}}}else if(event.key==='Escape'&&mode==='starter'){event.preventDefault();closeStarter()}else if(event.key==='Escape'&&mode==='deck'){event.preventDefault();$('closeDeck').click()}else if(event.key==='Escape'&&mode==='pause')$('resume').click()});document.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pauseScreen()});window.addEventListener('blur',()=>{if(mode==='run')pauseScreen()});
+for(let idx=shots.length-1;idx>=0;idx--){const shot=shots[idx];if(!foes.includes(shot.foe)||(shot.ttl-=dt)<=0){removeItem(shots,idx);continue}const aim=shot.foe.obj.position,proj=shot.obj.position,dx=aim.x-proj.x,dz=aim.z-proj.z,length=Math.hypot(dx,dz),step=dt*10;if(length<=step+.16){if(shot.foe.shield)ring(aim,'#dbaeff',.66,.15);damage(shot.foe,shot.amount);removeItem(shots,idx);if(mode!=='run')return}else{proj.x+=dx/length*step;proj.z+=dz/length*step;shot.obj.rotation.y=Math.atan2(dx,dz)}}for(let idx=loot.length-1;idx>=0;idx--){const drop=loot[idx],fp=drop.obj.position;drop.time-=dt;drop.obj.rotation.y+=dt*2;fp.y=.28+.1*Math.sin(elapsed*4+drop.phase);if(respawnLeft<=0&&Math.hypot(pos.x-fp.x,pos.z-fp.z)<(runGear.has('magnet')?1.65:.96)&&cargo<sparkCapacity){cargo++;renderSparks();healRabbit(1);noise(980,.10);removeItem(loot,idx)}else if(drop.time<=0)removeItem(loot,idx)}if(respawnLeft<=0&&cargo&&Math.hypot(pos.x,pos.z)<1.6){sparkCoins+=cargo;life=Math.min(100,life+cargo*(runGear.has('ward')?8:4));score+=cargo*3;charge=Math.max(0,charge-cargo*1.7);say(`+${cargo} ◆ banked`,1);ring({x:0,z:0},'#fee297',1.7,.45);noise(1150,.16);cargo=0;hud()}if(life<=0){end(false);return}if(timeLeft<=0){if(phase<waves.length-1)draft();else end(false);return}beat-=dt;if(beat<=0){hud();renderMana();beat=.12}}
+const ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);function pointAt(event){const box=stage.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((event.clientX-box.left)/box.width*2-1,1-(event.clientY-box.top)/box.height*2),camera);const hit=ray.ray.intersectPlane(ground,new THREE.Vector3());if(hit)bound(hit,6.35);return hit}const steerPad=$('steerPad');for(const area of [stage,steerPad]){area.addEventListener('pointerdown',event=>{if(mode!=='run'||respawnLeft>0||stick)return;event.preventDefault();area.setPointerCapture(event.pointerId);stick={id:event.pointerId,x:event.clientX,y:event.clientY,drag:false,pad:area===steerPad};target=null;const pad=$('stick');pad.style.left=`${stick.x}px`;pad.style.top=`${stick.y}px`;pad.firstElementChild.style.transform='none';pad.classList.add('active')});area.addEventListener('pointermove',event=>{if(!stick||stick.id!==event.pointerId)return;const dx=event.clientX-stick.x,dy=event.clientY-stick.y,dist=Math.hypot(dx,dy);if(dist>7)stick.drag=true;if(stick.drag){stickDir={x:dx/Math.max(20,dist),z:dy/Math.max(20,dist)};$('stick').firstElementChild.style.transform=`translate(${dx/Math.max(1,dist)*Math.min(24,dist)}px,${dy/Math.max(1,dist)*Math.min(24,dist)}px)`}});function pointerEnd(event){if(!stick||stick.id!==event.pointerId)return;if(!stick.drag&&!stick.pad&&event.type==='pointerup'){if(selectedCardSlot!==null)clearCardPreview();target=pointAt(event)}stick=null;stickDir={x:0,z:0};$('stick').classList.remove('active')}for(const action of ['pointerup','pointercancel','lostpointercapture'])area.addEventListener(action,pointerEnd)}document.addEventListener('keydown',event=>{if(mode==='run'){const key=event.key.toLowerCase();if(['1','2','3'].includes(key)){event.preventDefault();if(!event.repeat)chooseCard(Number(key)-1);return}if([' ','arrowleft','arrowright','arrowdown','arrowup','w','a','s','d','escape'].includes(key)){event.preventDefault();if(key===' ')burst();else if(key==='escape'){if(selectedCardSlot!==null)clearCardPreview();else pauseScreen()}else{keys.add(key);target=null}}}else if(event.key==='Escape'&&mode==='starter'){event.preventDefault();closeStarter()}else if(event.key==='Escape'&&mode==='deck'){event.preventDefault();$('closeDeck').click()}else if(event.key==='Escape'&&mode==='pause')$('resume').click()});document.addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pauseScreen()});window.addEventListener('blur',()=>{if(mode==='run')pauseScreen()});
 const vec=new THREE.Vector3();function flatRender(){const ctx=flat,width=ctx.canvas.width,height=ctx.canvas.height;function project(px,py,pz){vec.set(px,py,pz).project(camera);return [(vec.x+1)*width/2,(1-vec.y)*height/2]}function polygon(points,fill){ctx.beginPath();points.forEach(([px,py],idx)=>idx?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}function label(pos,text,size){const [px,py]=project(pos.x,pos.y,pos.z);ctx.font=`${size*width/(camera.right-camera.left)}px system-ui`;ctx.textAlign='center';ctx.fillText(text,px,py)}function flatCircle(pos,size,color,fill){const [px,py]=project(pos.x,.11,pos.z),radius=size*width/(camera.right-camera.left);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(px,py,radius,radius*.61,0,0,tau);if(fill){ctx.fillStyle=fill;ctx.fill()}ctx.stroke()}ctx.clearRect(0,0,width,height);const upper=edges.map(([px,pz])=>project(px,0,pz)),lower=edges.map(([px,pz])=>project(px*.82,-1.8,pz*.82));for(let idx=0;idx<sides;idx++){let next=(idx+1)%sides;polygon([upper[idx],upper[next],lower[next],lower[idx]],idx%2?'#435d60':'#546a68')}polygon(upper,'#789a76');if(rabbitProtection>0)flatCircle(avatar.position,.53,'#9de6ff');for(const [px,pz,sz] of [[-4,-3,1.8],[2,-5,2],[4,-3,2],[-5,1,1.3],[5,1,1.4]])label({x:px,y:0,z:pz},'🌲',sz);label({x:0,y:0,z:0},'🏮',2.5);for(const drop of loot)label(drop.obj.position,'🔶',.32);for(const obj of [...decor.filter(item=>item.visible),...foes.map(foe=>foe.obj),avatar,...helpers.map(item=>item.obj)].sort((a,b)=>a.position.z-b.position.z))if(obj.visible)label(obj.position,{bee:'🐝',queen:'👑',guardian:'🐻',wolf:'🐺',dragon:'🐉',egg:'🥚',rabbit:'🐇',mob:'👾',fast:'👻',boss:'👑'}[obj.userData.kind],obj.userData.kind==='boss'?1.5:1);for(const foe of foes){if(foe.shield)flatCircle(foe.obj.position,1,'#d5acff');if(foe.wind)flatCircle(foe.ring.position,slamRadius,slamColor,'#ff635c47')}for(const shot of shots)label(shot.obj.position,'✦',.4);for(const fx of effects){const [px,py]=project(fx.obj.position.x,.1,fx.obj.position.z);const radius=fx.obj.scale.x*width/(camera.right-camera.left);ctx.strokeStyle='#ffe8a0';ctx.beginPath();ctx.ellipse(px,py,radius,radius*.61,0,0,tau);ctx.stroke()}}
 let last=performance.now();function frame(now){const dt=Math.min(.07,Math.max(0,(now-last)/1000));last=now;wall+=dt;if(mode==='run')gameStep(cardBattleDelta(dt));if(mode==='pick'&&!document.hidden){choiceLeft-=dt;$('autoPick').textContent=Math.max(0,Math.ceil(choiceLeft));if(choiceLeft<=0)equip(choiceSet[0])}if(mode==='home'){avatar.userData.body.position.y=Math.sin(wall*2.6)*.035;mascotBee.position.y=.34+Math.sin(wall*3)*.15;decor.forEach((obj,idx)=>obj.rotation.y=Math.sin(wall*.8+idx)*.16+(idx%2?-.4:.3))}if(['run','home'].includes(mode)){for(let idx=effects.length-1;idx>=0;idx--){const fx=effects[idx];fx.time-=dt;if(fx.time<=0)removeItem(effects,idx);else fx.obj.scale.setScalar(Math.max(.04,fx.size*(1-fx.time/fx.max)))}if(toastTime>0&&(toastTime-=dt)<=0)$('notice').classList.remove('show');heroMark.position.set(avatar.position.x,.06,avatar.position.z);heroMark.scale.setScalar((mode==='home'?.64:.48)+Math.sin(wall*3)*.025);halo.material.opacity=.48+Math.sin(wall*2.2)*.1;for(const mote of motes){mote.obj.position.y=mote.base+Math.sin(wall*.9+mote.phase)*.22;mote.obj.visible=Math.sin(wall*1.5+mote.phase)>-.72}}if(renderer)renderer.render(scene,camera);else{camera.updateMatrixWorld();flatRender()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 
@@ -77342,17 +77390,20 @@ function stepAllies(dt) {
 
 function draft() {
   setMode('pick');
-  choiceLeft = 9;
+  choiceLeft = 18;
+  prepareWorkshop();
   const pool = draftPools[phase].filter(key => !drafted.has(key));
   shuffleCards(pool);
   choiceSet = pool.slice(0, 3);
   if (phase === 1 && drafted.has('egg') && !choiceSet.includes('fire')) choiceSet[0] = 'fire';
   if (phase === 2 && !choiceSet.includes('dragon')) choiceSet[0] = 'dragon';
   const nextWave = currentWavePreview(phase + 1);
-  showDialog(`<h2 id="modalTitle">Add a card to your deck</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><p>Auto-pick in <span id="autoPick">9</span>s.</p><div class="choices">${choiceSet.map(key => {
+  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
     return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
-  }).join('')}</div>`);
+  }).join('')}</div></section></div>`);
+  $('dialog').scrollTop = 0;
+  document.querySelectorAll('[data-gear]').forEach(button => button.onclick = () => buyGear(button.dataset.gear));
   document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => equip(button.dataset.pick));
   noise(930, .22);
 }
@@ -77515,9 +77566,9 @@ const starterDecks = {
   },
 };
 const wavePatterns = {
-  steady: { title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.85 },
-  runners: { title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 4.25 },
-  heavy: { title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.9 },
+  steady: { title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.35 },
+  runners: { title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 3.8 },
+  heavy: { title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.6 },
 };
 let starterKey = 'swarm';
 let runPatterns = [];
@@ -77589,12 +77640,12 @@ function spawnWaveGroup() {
   }
   const angle = Math.random() * tau;
   if (pattern === wavePatterns.runners) {
-    spawn('fast', angle);
-    if (foes.length < 18) spawn('fast', angle + Math.PI);
+    spawn('fast', angle, 5.7);
+    if (foes.length < 18) spawn('fast', angle + Math.PI, 5.7);
   } else if (pattern === wavePatterns.heavy) {
-    spawn('brute', angle);
+    spawn('brute', angle, 5.4);
   } else {
-    spawn('mob', angle);
+    spawn('mob', angle, 5.5);
   }
   return pattern.interval;
 }
@@ -77616,4 +77667,73 @@ function recordRun(win) {
 
 $('start').onclick = chooseStarter;
 renderPersonalBest();
+
+const gearCatalog = {
+  twin: { icon: '✦', name: 'Twin Lantern', cost: 5, effect: 'Fire a second bolt at a nearby enemy.' },
+  ember: { icon: '🔥', name: 'Hot Wick', cost: 5, effect: 'Rabbit bolts deal +1 damage.' },
+  quick: { icon: '⚡', name: 'Quick Fuse', cost: 4, effect: 'Rabbit bolts fire 25% faster.' },
+  boots: { icon: '👢', name: 'Trail Boots', cost: 4, effect: 'Move 20% faster.' },
+  magnet: { icon: '🧲', name: 'Spark Magnet', cost: 3, effect: 'Pick up sparks from farther away.' },
+  ward: { icon: '🏮', name: 'Warm Hearth', cost: 3, effect: 'Restore 20% lantern light now. Future sparks heal it twice as much.' },
+};
+const runGear = new Set();
+let sparkCoins = 0;
+let workshopOffers = [];
+let purchasedThisWave = false;
+
+function resetWorkshop() {
+  runGear.clear();
+  sparkCoins = 0;
+  workshopOffers = [];
+  purchasedThisWave = false;
+}
+
+function prepareWorkshop() {
+  sparkCoins += 3;
+  purchasedThisWave = false;
+  const offers = Object.keys(gearCatalog).filter(key => !runGear.has(key));
+  shuffleCards(offers);
+  workshopOffers = offers.slice(0, 3);
+}
+
+function workshopMarkup() {
+  return `<section class="workshop" aria-label="Workshop">
+    <div class="workshop-title"><strong>Workshop</strong><span id="shopCoins">◆ ${sparkCoins} sparks</span></div>
+    <div class="gear-options">${workshopOffers.map(key => {
+      const gear = gearCatalog[key];
+      return `<button type="button" class="choice gear-choice" data-gear="${key}" ${gear.cost > sparkCoins ? 'disabled' : ''}>
+        <span aria-hidden="true">${gear.icon}</span><span><b>${gear.name} · ${gear.cost} ◆</b><small>${gear.effect}</small></span>
+      </button>`;
+    }).join('')}</div><p id="shopMessage" role="status">Buy one upgrade, then choose a card.</p></section>`;
+}
+
+function buyGear(key) {
+  if (mode !== 'pick' || purchasedThisWave || !workshopOffers.includes(key)) return;
+  const gear = gearCatalog[key];
+  if (sparkCoins < gear.cost) return;
+  sparkCoins -= gear.cost;
+  runGear.add(key);
+  purchasedThisWave = true;
+  if (key === 'ward') life = Math.min(100, life + 20);
+  $('shopCoins').textContent = `◆ ${sparkCoins} sparks`;
+  $('shopMessage').textContent = `${gear.name} equipped`;
+  document.querySelectorAll('[data-gear]').forEach(button => {
+    button.disabled = true;
+    button.classList.toggle('equipped', button.dataset.gear === key);
+  });
+  choiceLeft = Math.max(5, choiceLeft);
+  hud();
+  noise(940, .15);
+}
+
+function fireRabbit(pos, moving) {
+  const targets = nearest(pos, 3.85);
+  const primary = targets[0];
+  if (!primary) return;
+  const damage = runGear.has('ember') ? 2 : 1;
+  shoot(pos, primary, damage, '#ffe07c');
+  if (runGear.has('twin')) shoot(pos, targets[1] || primary, damage, '#ffc87a');
+  fireWait = runGear.has('quick') ? .77 / 1.25 : .77;
+  if (!moving) avatar.rotation.y = Math.atan2(primary.obj.position.x - pos.x, primary.obj.position.z - pos.z);
+}
 </script></body></html>

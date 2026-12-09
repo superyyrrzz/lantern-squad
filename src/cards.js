@@ -373,17 +373,20 @@ function stepAllies(dt) {
 
 function draft() {
   setMode('pick');
-  choiceLeft = 9;
+  choiceLeft = 18;
+  prepareWorkshop();
   const pool = draftPools[phase].filter(key => !drafted.has(key));
   shuffleCards(pool);
   choiceSet = pool.slice(0, 3);
   if (phase === 1 && drafted.has('egg') && !choiceSet.includes('fire')) choiceSet[0] = 'fire';
   if (phase === 2 && !choiceSet.includes('dragon')) choiceSet[0] = 'dragon';
   const nextWave = currentWavePreview(phase + 1);
-  showDialog(`<h2 id="modalTitle">Add a card to your deck</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><p>Auto-pick in <span id="autoPick">9</span>s.</p><div class="choices">${choiceSet.map(key => {
+  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
     return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
-  }).join('')}</div>`);
+  }).join('')}</div></section></div>`);
+  $('dialog').scrollTop = 0;
+  document.querySelectorAll('[data-gear]').forEach(button => button.onclick = () => buyGear(button.dataset.gear));
   document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => equip(button.dataset.pick));
   noise(930, .22);
 }

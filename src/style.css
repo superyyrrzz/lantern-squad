@@ -147,3 +147,49 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
   .card-art::before{width:64px}
   .choice-art{width:38px}
 }
+
+#rotateHint,#steerPad{display:none}
+#fieldCoins{color:var(--gold);font-weight:800;font-size:12px;padding:2px 7px;background:#211f45df;border-radius:6px}
+.workshop-title{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);font-size:13px;margin:4px 0 8px}
+.workshop-title span{font-size:11px;color:#ddd5ff}
+.gear-options{display:grid;gap:5px}
+.gear-choice{padding:7px;text-align:left}
+.gear-choice:disabled{opacity:.5}
+.gear-choice.equipped{opacity:1;border-color:#ffe493;background:#554267}
+#dialog #shopMessage{margin:6px 0;font-size:12px}
+.pit-stop{display:grid;gap:12px}
+#dialog:has(.pit-stop){width:min(680px,100%)}
+@media(min-width:600px){
+  .pit-stop{grid-template-columns:1fr 1fr;align-items:start}
+  .pit-stop .choice{min-height:48px;padding:5px 8px;gap:7px}
+  .pit-stop .choices{gap:5px;margin-top:0}
+}
+@media(pointer:coarse) and (orientation:portrait) and (max-width:600px){
+  body[data-state=home] #rotateHint{display:block;order:8;font-size:12px;color:#e6dbff;margin:6px 12px 0;text-align:center}
+}
+@media(orientation:landscape) and (max-height:600px){
+  body:not([data-state=home]) main{--right-rail:clamp(145px,26%,215px);--left-rail:clamp(83px,16%,130px)}
+  #dialog:has(.pit-stop){padding:12px 16px}
+  #dialog:has(.pit-stop) h2{margin:0 0 5px;font-size:20px}
+  #dialog:has(.pit-stop) .wave-preview{margin:4px 0;padding:4px 8px;font-size:12px;line-height:1.3}
+  .pit-stop .choice small{font-size:11px;line-height:1.2}
+  .pit-stop .choice b{font-size:13px}
+  .pit-stop .choice-art{width:30px}
+  .pit-stop .workshop-title{margin:3px 0 5px}
+  body:not([data-state=home]) #stage{left:var(--left-rail);right:var(--right-rail);top:0;bottom:0}
+  body:not([data-state=home]) #steerPad{display:grid;position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:16px;width:clamp(70px,13vw,103px);aspect-ratio:1;place-content:center;justify-items:center;border:2px solid #a398ec88;border-radius:50%;background:#252653b0;color:#e9dbff;touch-action:none;user-select:none}
+  #steerPad span{font-size:28px;line-height:1}
+  #steerPad small{font-size:10px;margin-top:4px}
+  #stick.active{z-index:4}
+  body:not([data-state=home]) .hud{left:max(8px,env(safe-area-inset-left));top:6px;gap:4px;padding:6px}
+  .hud strong{font-size:16px}
+  .hud small{font-size:10px}
+  #rabbitHearts{font-size:15px}
+  #cardTray{right:max(5px,env(safe-area-inset-right));width:calc(var(--right-rail) - 9px);padding:5px;top:5px;max-height:calc(100% - 68px - env(safe-area-inset-bottom))}
+  body:not([data-state=home]) .battlefoot{left:calc(var(--left-rail) + 4px);right:max(5px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom))}
+  #burst{min-height:44px;width:clamp(136px,23vw,206px);justify-content:center;flex:none;padding:4px 6px}
+  #notice.show{top:7px;width:min(46%,360px);font-size:13px}
+  #hand button{min-height:44px;padding-block:3px}
+  #hand small{font-size:10px;line-height:1.12}
+  #hand strong{font-size:11px}
+}
