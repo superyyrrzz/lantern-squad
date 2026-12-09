@@ -76,7 +76,7 @@ function bindBattleTap(button, activate) {
     const hit = document.elementFromPoint(event.clientX, event.clientY);
     const tapped = !touch.moved && !movedTooFar(event) && button.contains(hit);
     touch = null;
-    if (tapped && mode === 'run' && !button.disabled) activate();
+    if (tapped && mode === 'run' && !button.disabled) activate(event);
   });
 
   function cancelTouch(event) {
@@ -87,7 +87,7 @@ function bindBattleTap(button, activate) {
   button.addEventListener('lostpointercapture', cancelTouch);
   button.addEventListener('click', event => {
     if (event.pointerType === 'touch' || (handledTouch && event.detail > 0)) return;
-    activate();
+    activate(event);
   });
 }
 

@@ -408,6 +408,10 @@ function equip(key) {
   say(`${currentWavePreview(phase).title} · ${rallyCards[key].name} drawn`);
 }
 
-[...$('hand').children].forEach((button, slot) => bindBattleTap(button, () => chooseCard(slot)));
+const oneTapLandscape = matchMedia('(orientation: landscape) and (max-height: 600px) and (any-pointer: coarse)');
+[...$('hand').children].forEach((button, slot) => bindBattleTap(button, event => {
+  if (event.pointerType === 'touch' && oneTapLandscape.matches) playCard(slot);
+  else chooseCard(slot);
+}));
 $('openDeck').onclick = openDeck;
 $('openDeckStrip').onclick = openDeck;
