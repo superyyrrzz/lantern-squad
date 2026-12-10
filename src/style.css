@@ -156,6 +156,9 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
 .gear-choice{padding:7px;text-align:left}
 .gear-choice:disabled{opacity:.5}
 .gear-choice.equipped{opacity:1;border-color:#ffe493;background:#554267}
+.workshop-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:5px}
+#dialog #rerollGear{padding:4px 8px;font-size:11px}
+#rerollGear:disabled{opacity:.55}
 #dialog #shopMessage{margin:6px 0;font-size:12px}
 .pit-stop{display:grid;gap:12px}
 #dialog:has(.pit-stop){width:min(680px,100%)}

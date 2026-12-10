@@ -386,7 +386,7 @@ function draft() {
     return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
   }).join('')}</div></section></div>`);
   $('dialog').scrollTop = 0;
-  document.querySelectorAll('[data-gear]').forEach(button => button.onclick = () => buyGear(button.dataset.gear));
+  bindWorkshop();
   document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => equip(button.dataset.pick));
   noise(930, .22);
 }
