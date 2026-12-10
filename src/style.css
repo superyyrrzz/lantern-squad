@@ -225,3 +225,37 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
   #quickCastHint,#cardStatus{margin-bottom:2px}
   .mana-track i{height:8px}
 }
+
+#intro #trophyButton{display:block;margin-top:12px;min-height:40px;pointer-events:auto;color:#f7dd9c;font-size:13px}
+.trophy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;list-style:none;padding:0;margin:0}
+.trophy-list li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:7px;padding:7px;border:1px solid #a098ce55;border-radius:8px;background:#24294e}
+.trophy-list li.earned{border-color:#e4b965a6;background:#3a3356}
+.trophy-icon{font-size:18px}
+.trophy-list strong,.trophy-list small{display:block;line-height:1.25}
+.trophy-list strong{font-size:13px;color:#fff0cc}
+.trophy-list small{font-size:11px;color:#ded6f4}
+.trophy-list progress{display:block;width:100%;height:8px;margin:4px 0;accent-color:#ffc969}
+@media(max-width:700px) and (orientation:portrait){
+  #intro #trophyButton{order:7;margin-top:0}
+}
+@media(orientation:landscape) and (max-height:600px){
+  body:not([data-state=home]) #cardControls{
+    display:grid;grid-template-rows:minmax(0,1fr) 44px;gap:8px;
+    left:auto;right:var(--right-edge);top:max(5px,env(safe-area-inset-top));
+    bottom:var(--bottom-edge);width:var(--right-rail);transform:none;z-index:2;
+  }
+  body:not([data-state=home]) .battlefoot{display:contents}
+  #cardTray{position:static;width:100%;min-height:0;max-height:none;overflow:hidden;grid-row:1}
+  #hand button{padding:4px 3px 4px clamp(46px,7.5vw,60px)}
+  #hand strong{font-size:11px;line-height:1.16;overflow-wrap:normal}
+  .card-art{width:clamp(43px,7vw,56px);border-right:1px solid #cbb2df66}
+  .card-art::before{width:max(100%,58px)}
+  .card-price{top:3px;left:3px;right:auto;font-size:10px;min-width:16px;text-align:center}
+  #burst{grid-row:2;width:100%;height:44px;min-height:44px}
+  .battleStatus{position:absolute;bottom:0;right:calc(100% + 10px);width:max-content;max-width:130px}
+}
+@media(orientation:landscape) and (max-height:310px){
+  #quickCastHint{display:none}
+  .mana{margin-bottom:3px}
+  #openDeck{min-height:24px}
+}
