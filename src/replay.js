@@ -57,7 +57,7 @@ function chooseStarter() {
       ${unlocked ? cardPortrait(deck.opening[0]) : '<span aria-hidden="true">🔒</span>'}
       <span><b>${deck.name}</b><small>${description}</small></span></button>`;
   }).join('');
-  showDialog(`<h2 id="modalTitle">Choose a starting deck</h2><div class="choices">${options}</div>
+  showDialog(`<h2 id="modalTitle">Choose a starting deck</h2><p class="landscape-tip">↻ Turn your device sideways for two-thumb controls.</p><div class="choices">${options}</div>
     <button type="button" class="secondary starter-back" id="backFromStarter">Back to camp</button>`);
   $('dialog').scrollTop = 0;
   document.querySelectorAll('[data-starter]:enabled').forEach(button => {
@@ -118,5 +118,4 @@ function recordRun(win) {
   return { newBest, unlocked };
 }
 
-$('start').onclick = chooseStarter;
 renderPersonalBest();

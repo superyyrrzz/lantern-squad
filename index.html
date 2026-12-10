@@ -170,9 +170,18 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
   body[data-state=home] #rotateHint{display:block;order:8;font-size:12px;color:#e6dbff;margin:6px 12px 0;text-align:center}
 }
 #quickCastHint{display:none}
+#dialog .landscape-tip,.battle-rotate{display:none}
+#fullscreenStatus:empty{display:none}
+@media(orientation:portrait) and (any-pointer:coarse){
+  #dialog .landscape-tip,.battle-rotate{display:block;color:#e6dbff;font-size:12px}
+  #dialog .landscape-tip{margin:4px 0}
+  .battle-rotate{position:absolute;top:76px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none}
+  body:not([data-state=run]) .battle-rotate{display:none}
+  body[data-state=run] #notice.show{top:max(107px,23%)}
+}
 @media(orientation:landscape) and (max-height:600px){
   body:not([data-state=home]) main{--right-rail:clamp(124px,20vw,168px);--right-edge:max(5px,env(safe-area-inset-right));--bottom-edge:max(5px,env(safe-area-inset-bottom));height:100dvh;max-width:none}
-  body:not([data-state=home]) header{position:absolute;top:5px;right:max(calc(20vw + 14px),calc(env(safe-area-inset-right) + 134px));width:auto;height:auto;border:0}
+  body:not([data-state=home]) header{position:absolute;top:max(5px,env(safe-area-inset-top));right:max(calc(20vw + 14px),calc(env(safe-area-inset-right) + 134px));width:auto;height:auto;border:0}
   body:not([data-state=home]) header .brand{display:none}
   body:not([data-state=home]) header nav{gap:4px}
   body:not([data-state=home]) header .round{width:38px;height:38px}
@@ -226,7 +235,7 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
 <header><div class="brand"><span class="crest"><svg><use href="#lamp"/></svg></span><span>Lantern Squad<small>ISLAND GUARDIANS</small></span></div><nav><button id="audio" class="round" aria-label="Turn sound on"></button><button id="guide" class="round" aria-label="How to play"></button><button id="pauseBtn" class="round" aria-label="Pause game"></button></nav></header>
 <main><p id="rotateHint">↻ Turn your phone sideways for two-thumb controls</p><div id="steerPad" aria-hidden="true"><span>✥</span><small>Move</small></div><section id="intro"><div class="chapter"><i></i> LANTERN SQUAD</div><h1>Firefly <span>Watch</span></h1><p class="story">Summon your squad. Defend the lantern.</p><div class="traits"><b data-icon="clock">~3 min</b><b data-icon="cards">4 waves</b><b data-icon="solo">Solo</b></div><button id="start" class="gold"><svg><use href="#play"/></svg>Play now</button><div class="entrynote" id="homeBest"></div></section>
 <div id="theatre"><div class="orbit"></div><div id="stage" role="img" aria-label="Firefly Grove with a rabbit guarding the lantern at the center"></div><div class="location"><span class="locIcon"><svg><use href="#peak"/></svg></span><span><small>LOCATION</small>Firefly Grove</span></div></div>
-<div class="hud"><div class="wave"><small id="waveName">Wave 1</small><strong id="clock">00:32</strong><div id="waveSteps" aria-hidden="true"></div></div><div class="health"><small>Lantern <b id="healthValue">100%</b></small><div><i id="hpBar"></i></div></div><div id="rabbitHealth" role="img" aria-label="Rabbit has 3 of 3 hearts"><small>Rabbit</small><div id="rabbitHearts" aria-hidden="true"><span data-fill="2">♥</span><span data-fill="2">♥</span><span data-fill="2">♥</span></div><span id="rabbitRespawn" aria-hidden="true"></span></div><div class="score"><small>Score</small><strong id="points">0</strong></div></div><div id="notice" role="status"></div><div id="stick"><i></i></div><div id="cardControls"><div class="battlefoot"><div class="battleStatus"><div id="fieldCoins" aria-label="Banked sparks">◆ 0</div><div id="sparkPouch"><small>Sparks</small><div id="sparkSlots" role="img" aria-label="0 of 4 sparks carried"></div></div><span id="hint"></span></div><button id="burst" aria-label="Cast Pulse"><svg><use href="#bolt"/></svg><span>Pulse</span></button></div>
+<div class="hud"><div class="wave"><small id="waveName">Wave 1</small><strong id="clock">00:32</strong><div id="waveSteps" aria-hidden="true"></div></div><div class="health"><small>Lantern <b id="healthValue">100%</b></small><div><i id="hpBar"></i></div></div><div id="rabbitHealth" role="img" aria-label="Rabbit has 3 of 3 hearts"><small>Rabbit</small><div id="rabbitHearts" aria-hidden="true"><span data-fill="2">♥</span><span data-fill="2">♥</span><span data-fill="2">♥</span></div><span id="rabbitRespawn" aria-hidden="true"></span></div><div class="score"><small>Score</small><strong id="points">0</strong></div></div><aside class="landscape-tip battle-rotate" aria-hidden="true">↻ Turn sideways for two-thumb controls</aside><div id="notice" role="status"></div><div id="stick"><i></i></div><div id="cardControls"><div class="battlefoot"><div class="battleStatus"><div id="fieldCoins" aria-label="Banked sparks">◆ 0</div><div id="sparkPouch"><small>Sparks</small><div id="sparkSlots" role="img" aria-label="0 of 4 sparks carried"></div></div><span id="hint"></span></div><button id="burst" aria-label="Cast Pulse"><svg><use href="#bolt"/></svg><span>Pulse</span></button></div>
 <div id="cardTray" aria-label="Battle cards"><div class="mana"><b>Mana</b><span class="mana-track" id="manaCells" role="img" aria-label="3 of 6 mana"></span><button type="button" id="openDeck" aria-haspopup="dialog">Deck</button></div><button type="button" id="openDeckStrip" aria-haspopup="dialog" aria-label="View deck"></button><p id="quickCastHint">Tap to cast</p><p id="cardStatus" role="status">Tap a card to preview</p><div id="hand"><button type="button"></button><button type="button"></button><button type="button"></button></div></div></div>
 </main><footer><span><i></i> Firefly Grove <em>/</em> Night patrol</span><span>FIREFLY WATCH <em>✦</em> VOL. 01</span></footer>
 <div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div id="modalContent"></div></section></div>
@@ -76977,7 +76986,7 @@ const pulseCooldown = 7;
 $('sparkSlots').innerHTML = Array.from({ length: sparkCapacity }, () => icon('gem')).join('');
 $('waveSteps').innerHTML = waves.map(() => '<i></i>').join('');
 function help(){if(!['home','run','pause'].includes(mode))return;guideBack=mode;setMode('help');showDialog(`<div class="eyebrow">FIELD GUIDE</div><h2 id="modalTitle">How to play</h2><ol class="steps"><li><b>Drag to move.</b> Or tap where you want to go. Your rabbit automatically shoots the nearest enemy in range, even when facing away.</li><li><b>Collect gold sparks.</b> Each spark heals half a heart. Bring sparks back to relight the lantern, recharge Pulse, and buy upgrades between waves.</li><li><b>Watch your hearts.</b> Touching enemies knocks you back and costs half a heart. Lose all three and you return to the lantern after 3 seconds.</li><li><b>Tap Pulse</b> to push back nearby enemies.</li><li><b>Play cards with mana.</b> Tap a card to preview it, then tap again to play. You get a short slow-motion window when focus is ready. Mana refills slowly, so save it for the right moment. Freeze foes, then hit them with Chain Lightning for double damage. Pick a new card between waves. Tap Deck to see every card you have.</li><li><b>Beat the Mist King.</b> Get close and use Pulse to break his purple shield. Leave the red circle to dodge his slam or use Pulse to cancel it. Defeat him before time runs out!</li></ol><p class="tip">Keyboard: Move with WASD or arrow keys. Press Space for Pulse or 1–3 to select and confirm cards.</p><button class="gold" id="backHelp">Got it</button>`);$('backHelp').onclick=()=>{if(guideBack==='pause')pauseScreen();else{hideDialog();setMode(guideBack);(guideBack==='home'?$('guide'):$('pauseBtn')).focus({preventScroll:true})}}}$('guide').onclick=help;
-function pauseScreen(){setMode('pause');showDialog(`<div class="eyebrow">CAMPFIRE BREAK</div><h2 id="modalTitle">Game paused</h2><p>The timer and enemies will wait for you.</p><div class="actions"><button class="gold" id="resume">Resume</button><button class="secondary" id="leave">Back to camp</button></div>`);$('resume').onclick=()=>{hideDialog();setMode('run')};$('leave').onclick=home}$('pauseBtn').onclick=()=>{if(mode==='run')pauseScreen()};
+function pauseScreen(){setMode('pause');showDialog(`<div class="eyebrow">CAMPFIRE BREAK</div><h2 id="modalTitle">Game paused</h2><p>The timer and enemies will wait for you.</p><div class="actions"><button class="gold" id="resume">Resume</button><button type="button" class="secondary" id="fullscreenToggle" hidden>Go fullscreen</button><button class="secondary" id="leave">Back to camp</button></div><p id="fullscreenStatus" class="tip" role="status"></p>`);syncFullscreenControl();$('fullscreenToggle').onclick=toggleGameFullscreen;$('resume').onclick=()=>{hideDialog();setMode('run')};$('leave').onclick=home}$('pauseBtn').onclick=()=>{if(mode==='run')pauseScreen()};
 function removeItem(list,index,key='obj'){world.remove(list[index][key]);list.splice(index,1)}function clean(){for(const list of [foes,loot,shots,effects,helpers])while(list.length){if(list===foes)discardTelegraph(list.at(-1));removeItem(list,list.length-1)}}function home(){clean();resetRabbit();hideDialog();setMode('home');avatar.position.set(-1.45,0,2.35);avatar.scale.setScalar(1);avatar.rotation.y=.23;for(const obj of decor)obj.visible=true;$('notice').classList.remove('show')}
 function start(key=starterKey){if(!deckUnlocked(key))return;prepareRun(key);clean();hideDialog();for(const obj of decor)obj.visible=false;phase=0;timeLeft=waves[0];elapsed=0;life=100;score=kills=cargo=charge=0;spawnWait=1.5;fireWait=.1;beat=0;bossSpawned=false;resetRabbit();resetWorkshop();resetCards();avatar.position.set(0,0,2);avatar.scale.setScalar(1);setMode('run');spawnWait=spawnWaveGroup();hud();say(`${starterDecks[starterKey].name} · ${currentWavePreview(0).title}`,3.4);noise(740,.22)}
 function spawn(kind,angle=Math.random()*tau,radius=6.35){const brute=kind==='brute';const obj=character(brute?'mob':kind);obj.position.set(Math.cos(angle)*radius,0,Math.sin(angle)*radius);const boss=kind==='boss',fast=kind==='fast';if(!boss)obj.scale.setScalar(brute?1.12:fast?.64:.78);const hp=boss?46:brute?7:fast?2:phase>0?4:3;foes.push({obj,kind,hp,max:hp,speed:boss?.28:brute?.30:fast?.75:.44+phase*.03,attack:.8,freeze:0,flash:0,wind:0,skill:6,angle:Math.random()*tau,ring:null});if(boss){const foe=foes.at(-1);foe.shield=piece(obj,'ring','#e0aeff',0,.52,0,.58,.58,.58,Math.PI/2,0,0,false);bossSpawned=true;say('Get close to the Mist King and tap Pulse!',4)}}
@@ -77631,7 +77640,7 @@ function chooseStarter() {
       ${unlocked ? cardPortrait(deck.opening[0]) : '<span aria-hidden="true">🔒</span>'}
       <span><b>${deck.name}</b><small>${description}</small></span></button>`;
   }).join('');
-  showDialog(`<h2 id="modalTitle">Choose a starting deck</h2><div class="choices">${options}</div>
+  showDialog(`<h2 id="modalTitle">Choose a starting deck</h2><p class="landscape-tip">↻ Turn your device sideways for two-thumb controls.</p><div class="choices">${options}</div>
     <button type="button" class="secondary starter-back" id="backFromStarter">Back to camp</button>`);
   $('dialog').scrollTop = 0;
   document.querySelectorAll('[data-starter]:enabled').forEach(button => {
@@ -77692,7 +77701,6 @@ function recordRun(win) {
   return { newBest, unlocked };
 }
 
-$('start').onclick = chooseStarter;
 renderPersonalBest();
 
 const gearCatalog = {
@@ -77763,4 +77771,74 @@ function fireRabbit(pos, moving) {
   fireWait = runGear.has('quick') ? .77 / 1.25 : .77;
   if (!moving) avatar.rotation.y = Math.atan2(primary.obj.position.x - pos.x, primary.obj.position.z - pos.z);
 }
+
+const touchDisplay = matchMedia('(any-pointer: coarse)');
+const fullscreenRoot = document.documentElement;
+
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+
+function fullscreenAllowed() {
+  return (document.fullscreenEnabled && typeof fullscreenRoot.requestFullscreen === 'function')
+    || (document.webkitFullscreenEnabled && typeof fullscreenRoot.webkitRequestFullscreen === 'function');
+}
+
+function syncFullscreenControl() {
+  const button = $('fullscreenToggle');
+  if (!button) return;
+  const active = Boolean(fullscreenElement());
+  button.hidden = !active && !fullscreenAllowed();
+  button.textContent = active ? 'Exit fullscreen' : 'Go fullscreen';
+}
+
+function handleFullscreenChange() {
+  syncFullscreenControl();
+  if (touchDisplay.matches && fullscreenElement() === fullscreenRoot) {
+    lockLandscape();
+  }
+}
+
+async function lockLandscape() {
+  try {
+    await screen.orientation?.lock?.('landscape');
+  } catch {
+    return;
+  }
+}
+
+async function enterGameFullscreen() {
+  if (fullscreenElement() || !fullscreenAllowed()) return;
+  try {
+    if (document.fullscreenEnabled && fullscreenRoot.requestFullscreen) {
+      await fullscreenRoot.requestFullscreen();
+    } else {
+      await fullscreenRoot.webkitRequestFullscreen();
+    }
+  } catch {
+    const status = $('fullscreenStatus');
+    if (status) status.textContent = 'Fullscreen is unavailable in this browser.';
+  }
+}
+
+async function toggleGameFullscreen() {
+  if (!fullscreenElement()) {
+    await enterGameFullscreen();
+    return;
+  }
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.webkitExitFullscreen();
+  } catch {
+    $('fullscreenStatus').textContent = 'Use your browser controls to exit fullscreen.';
+  }
+}
+
+document.addEventListener('fullscreenchange', handleFullscreenChange);
+document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+
+$('start').onclick = () => {
+  if (touchDisplay.matches) enterGameFullscreen();
+  chooseStarter();
+};
 </script></body></html>
