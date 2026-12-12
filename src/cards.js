@@ -371,19 +371,29 @@ function stepAllies(dt) {
   }
 }
 
+function draftOffer(waveIndex, nextWave, pickedCards) {
+  const tip = nextWave.draftTips?.find(([key]) => !pickedCards.has(key));
+  const preferred = [];
+  if (tip) preferred.push(tip[0]);
+  if (waveIndex === 1 && pickedCards.has('egg')) preferred.push('fire');
+  if (waveIndex === 2) preferred.push('dragon');
+  const pool = draftPools[waveIndex].filter(key => !pickedCards.has(key) && !preferred.includes(key));
+  shuffleCards(pool);
+  return { options: [...preferred, ...pool].slice(0, 3), tip };
+}
+
 function draft() {
   setMode('pick');
   choiceLeft = 18;
   prepareWorkshop();
-  const pool = draftPools[phase].filter(key => !drafted.has(key));
-  shuffleCards(pool);
-  choiceSet = pool.slice(0, 3);
-  if (phase === 1 && drafted.has('egg') && !choiceSet.includes('fire')) choiceSet[0] = 'fire';
-  if (phase === 2 && !choiceSet.includes('dragon')) choiceSet[0] = 'dragon';
   const nextWave = currentWavePreview(phase + 1);
-  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
+  const { options, tip } = draftOffer(phase, nextWave, drafted);
+  choiceSet = options;
+  const hint = tip ? `<br><small class="draft-tip">${rallyCards[tip[0]].name}: ${tip[1]}</small>` : '';
+  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}${hint}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
-    return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
+    const recommendation = key === tip?.[0] ? '<small class="draft-recommended">Good for the next wave</small>' : '';
+    return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small>${recommendation}</span></button>`;
   }).join('')}</div></section></div>`);
   $('dialog').scrollTop = 0;
   bindWorkshop();

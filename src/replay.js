@@ -19,9 +19,18 @@ const starterDecks = {
   },
 };
 const wavePatterns = {
-  steady: { title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.35 },
-  runners: { title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 3.8 },
-  heavy: { title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.6 },
+  steady: {
+    title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.35,
+    draftTips: [['bee', 'A cheap ally keeps firing between arrivals.'], ['guardian', 'Intercept enemies as they reach the lantern.']],
+  },
+  runners: {
+    title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 3.8,
+    draftTips: [['frost', 'Freeze fast runners before they reach the lantern.'], ['lightning', 'Hit several runners with one cast.']],
+  },
+  heavy: {
+    title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.6,
+    draftTips: [['lightning', 'Hit several brutes at once. Pair with Frost Nova for double damage.'], ['guardian', 'Intercept a brute while you deal with the others.']],
+  },
 };
 let starterKey = 'swarm';
 let runPatterns = [];

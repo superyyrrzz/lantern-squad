@@ -49,6 +49,7 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 .starter-choice:disabled{opacity:.64;cursor:default}
 .starter-back{margin-top:12px}
 #dialog .wave-preview{padding:7px 10px;margin:7px 0;border-left:3px solid #c5adff;background:#303f54;color:#eae0ff}
+.draft-tip,.choice .draft-recommended{color:#ffe493;font-weight:750}
 #dialog .result-reward{color:var(--gold);font-weight:750}
 .card-art{display:block;font-size:17px;line-height:20px}
 .card-price{position:absolute;right:5px;top:5px;background:#aa8ce9;color:#1d1236;font:bold 12px/18px ui-monospace,monospace;text-align:center;width:18px;border-radius:5px}
@@ -77478,19 +77479,29 @@ function stepAllies(dt) {
   }
 }
 
+function draftOffer(waveIndex, nextWave, pickedCards) {
+  const tip = nextWave.draftTips?.find(([key]) => !pickedCards.has(key));
+  const preferred = [];
+  if (tip) preferred.push(tip[0]);
+  if (waveIndex === 1 && pickedCards.has('egg')) preferred.push('fire');
+  if (waveIndex === 2) preferred.push('dragon');
+  const pool = draftPools[waveIndex].filter(key => !pickedCards.has(key) && !preferred.includes(key));
+  shuffleCards(pool);
+  return { options: [...preferred, ...pool].slice(0, 3), tip };
+}
+
 function draft() {
   setMode('pick');
   choiceLeft = 18;
   prepareWorkshop();
-  const pool = draftPools[phase].filter(key => !drafted.has(key));
-  shuffleCards(pool);
-  choiceSet = pool.slice(0, 3);
-  if (phase === 1 && drafted.has('egg') && !choiceSet.includes('fire')) choiceSet[0] = 'fire';
-  if (phase === 2 && !choiceSet.includes('dragon')) choiceSet[0] = 'dragon';
   const nextWave = currentWavePreview(phase + 1);
-  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
+  const { options, tip } = draftOffer(phase, nextWave, drafted);
+  choiceSet = options;
+  const hint = tip ? `<br><small class="draft-tip">${rallyCards[tip[0]].name}: ${tip[1]}</small>` : '';
+  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}${hint}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
-    return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small></span></button>`;
+    const recommendation = key === tip?.[0] ? '<small class="draft-recommended">Good for the next wave</small>' : '';
+    return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small>${recommendation}</span></button>`;
   }).join('')}</div></section></div>`);
   $('dialog').scrollTop = 0;
   bindWorkshop();
@@ -77660,9 +77671,18 @@ const starterDecks = {
   },
 };
 const wavePatterns = {
-  steady: { title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.35 },
-  runners: { title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 3.8 },
-  heavy: { title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.6 },
+  steady: {
+    title: 'Steady advance', detail: 'Enemies arrive one at a time from around the grove.', interval: 2.35,
+    draftTips: [['bee', 'A cheap ally keeps firing between arrivals.'], ['guardian', 'Intercept enemies as they reach the lantern.']],
+  },
+  runners: {
+    title: 'Runner rush', detail: 'Fast enemies arrive in pairs from opposite sides.', interval: 3.8,
+    draftTips: [['frost', 'Freeze fast runners before they reach the lantern.'], ['lightning', 'Hit several runners with one cast.']],
+  },
+  heavy: {
+    title: 'Heavy march', detail: 'Tough, slow brutes can take several hits.', interval: 3.6,
+    draftTips: [['lightning', 'Hit several brutes at once. Pair with Frost Nova for double damage.'], ['guardian', 'Intercept a brute while you deal with the others.']],
+  },
 };
 let starterKey = 'swarm';
 let runPatterns = [];
