@@ -157,14 +157,13 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
 .gear-choice{padding:7px;text-align:left}
 .gear-choice:disabled{opacity:.5}
 .gear-choice.equipped{opacity:1;border-color:#ffe493;background:#554267}
-.workshop-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:5px}
-#dialog #rerollGear{padding:4px 8px;font-size:11px}
-#rerollGear:disabled{opacity:.55}
-#dialog #shopMessage{margin:6px 0;font-size:12px}
-.pit-stop{display:grid;gap:12px}
+.shop-choice{display:grid;grid-template-columns:24px minmax(0,1fr) auto;width:100%}
+.shop-price{color:#ffe493;font-weight:750;font-size:12px;white-space:nowrap}
+.shop-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.shop-footer small{color:#ddd5ff}
+.draft-timer{margin:4px 0 6px;color:#ddd5ff;font-size:11px;text-align:right}
 #dialog:has(.pit-stop){width:min(680px,100%)}
 @media(min-width:600px){
-  .pit-stop{grid-template-columns:1fr 1fr;align-items:start}
   .pit-stop .choice{min-height:48px;padding:5px 8px;gap:7px}
   .pit-stop .choices{gap:5px;margin-top:0}
 }

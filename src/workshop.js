@@ -9,88 +9,47 @@ const gearCatalog = {
 const runGear = new Set();
 let sparkCoins = 0;
 let workshopOffers = [];
-let purchasedThisWave = false;
-let rerolledThisWave = false;
 
 function resetWorkshop() {
   runGear.clear();
   sparkCoins = 0;
   workshopOffers = [];
-  purchasedThisWave = false;
-  rerolledThisWave = false;
 }
 
-function prepareWorkshop() {
+function openGearShop() {
+  setMode('shop');
   sparkCoins += 3;
-  purchasedThisWave = false;
-  rerolledThisWave = false;
+  const nextWave = currentWavePreview(phase + 1);
   const offers = Object.keys(gearCatalog).filter(key => !runGear.has(key));
   shuffleCards(offers);
   workshopOffers = offers.slice(0, 3);
-}
-
-function workshopMarkup() {
-  return `<section class="workshop" aria-label="Workshop">
-    <div class="workshop-title"><strong>Workshop</strong><span id="shopCoins">◆ ${sparkCoins} sparks</span></div>
-    <div class="gear-options" id="gearOptions">${gearOptionsMarkup()}</div>
-    <div class="workshop-actions"><button type="button" class="secondary" id="rerollGear" ${sparkCoins <= 3 ? 'disabled' : ''}>Reroll · 1 ◆</button>
-    <p id="shopMessage" role="status">${sparkCoins <= 3 ? 'Save 4 sparks to reroll.' : 'Buy one upgrade before drafting.'}</p></div></section>`;
-}
-
-function gearOptionsMarkup() {
-  return workshopOffers.map(key => {
-    const gear = gearCatalog[key];
-    return `<button type="button" class="choice gear-choice" data-gear="${key}" ${gear.cost > sparkCoins ? 'disabled' : ''}>
-      <span aria-hidden="true">${gear.icon}</span><span><b>${gear.name} · ${gear.cost} ◆</b><small>${gear.effect}</small></span>
-    </button>`;
-  }).join('');
-}
-
-function bindWorkshop() {
-  $('gearOptions').onclick = event => {
-    const button = event.target.closest('[data-gear]');
-    if (button && !button.disabled) buyGear(button.dataset.gear);
-  };
-  $('rerollGear').onclick = rerollGear;
-}
-
-function rerollGear() {
-  if (mode !== 'pick' || purchasedThisWave || rerolledThisWave || sparkCoins <= 3) return;
-  const newOffers = Object.keys(gearCatalog).filter(key => !runGear.has(key) && !workshopOffers.includes(key));
-  if (!newOffers.length) return;
-  shuffleCards(newOffers);
-  workshopOffers = [...newOffers, ...workshopOffers].slice(0, 3);
-  sparkCoins--;
-  rerolledThisWave = true;
-  $('gearOptions').innerHTML = gearOptionsMarkup();
-  $('shopCoins').textContent = `◆ ${sparkCoins} sparks`;
-  $('rerollGear').disabled = true;
-  $('shopMessage').textContent = 'New gear offers';
-  const nextButton = $('gearOptions').querySelector('button:enabled') || document.querySelector('[data-pick]');
-  nextButton?.focus({ preventScroll: true });
-  choiceLeft = Math.max(7, choiceLeft);
+  if (!workshopOffers.some(key => gearCatalog[key].cost <= sparkCoins)) {
+    const affordable = offers.find(key => gearCatalog[key].cost <= sparkCoins);
+    if (affordable) workshopOffers[2] = affordable;
+  }
+  showDialog(`<div class="pit-stop"><h2 id="modalTitle">Gear shop</h2>
+    <div class="workshop-title"><strong>Spend sparks on gear for this run</strong><span>◆ ${sparkCoins} sparks</span></div>
+    <div class="gear-options">${workshopOffers.map(key => {
+      const gear = gearCatalog[key];
+      return `<button type="button" class="choice gear-choice shop-choice" data-gear="${key}" aria-label="Buy ${gear.name} for ${gear.cost} sparks" ${gear.cost > sparkCoins ? 'disabled' : ''}>
+        <span aria-hidden="true">${gear.icon}</span><span><b>${gear.name}</b><small>${gear.effect}</small></span>
+        <span class="shop-price">Buy · ${gear.cost} ◆</span></button>`;
+    }).join('')}</div><div class="shop-footer"><button type="button" class="secondary" id="skipShop">Skip shop</button><small>Next wave · ${nextWave.title}</small></div></div>`);
+  $('dialog').scrollTop = 0;
+  $('skipShop').onclick = () => advanceWave();
+  document.querySelectorAll('[data-gear]').forEach(button => button.onclick = () => buyGear(button.dataset.gear));
   hud();
-  noise(820, .12);
+  noise(930, .22);
 }
 
 function buyGear(key) {
-  if (mode !== 'pick' || purchasedThisWave || !workshopOffers.includes(key)) return;
+  if (mode !== 'shop' || !workshopOffers.includes(key)) return;
   const gear = gearCatalog[key];
   if (sparkCoins < gear.cost) return;
   sparkCoins -= gear.cost;
   runGear.add(key);
-  purchasedThisWave = true;
-  $('rerollGear').disabled = true;
   if (key === 'ward') life = Math.min(100, life + 20);
-  $('shopCoins').textContent = `◆ ${sparkCoins} sparks`;
-  $('shopMessage').textContent = `${gear.name} equipped`;
-  document.querySelectorAll('[data-gear]').forEach(button => {
-    button.disabled = true;
-    button.classList.toggle('equipped', button.dataset.gear === key);
-  });
-  choiceLeft = Math.max(5, choiceLeft);
-  hud();
-  noise(940, .15);
+  advanceWave(`${gear.name} equipped`);
 }
 
 function fireRabbit(pos, moving) {

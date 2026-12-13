@@ -10,11 +10,10 @@ const rallyCards = {
   fire: { name: 'Fireburst', art: '🔥', cost: 3, text: 'Burn nearby foes and hatch eggs into dragons.', play: fireburst },
   dragon: { name: 'Baby Dragon', art: '🐉', cost: 6, text: 'Summon a dragon that hits up to 3 foes per volley.', play: () => summonAlly('dragon', 13) },
 };
-const draftPools = [
-  ['guardian', 'egg', 'bee', 'frost', 'lightning', 'heal'],
-  ['mirror', 'wolves', 'fire', 'egg', 'guardian', 'lightning', 'heal'],
-  ['dragon', 'wolves', 'mirror', 'fire', 'guardian'],
-];
+const draftPools = {
+  0: ['guardian', 'egg', 'bee', 'frost', 'lightning', 'heal'],
+  2: ['dragon', 'wolves', 'mirror', 'fire', 'guardian'],
+};
 const hand = [], drawPile = [], discardPile = [], drafted = new Set();
 const manaMax = 6, manaPerSecond = 0.35;
 const manaCells = $('manaCells');
@@ -375,8 +374,8 @@ function draftOffer(waveIndex, nextWave, pickedCards) {
   const tip = nextWave.draftTips?.find(([key]) => !pickedCards.has(key));
   const preferred = [];
   if (tip) preferred.push(tip[0]);
-  if (waveIndex === 1 && pickedCards.has('egg')) preferred.push('fire');
   if (waveIndex === 2) preferred.push('dragon');
+  if (waveIndex === 2 && pickedCards.has('egg')) preferred.push('fire');
   const pool = draftPools[waveIndex].filter(key => !pickedCards.has(key) && !preferred.includes(key));
   shuffleCards(pool);
   return { options: [...preferred, ...pool].slice(0, 3), tip };
@@ -385,18 +384,20 @@ function draftOffer(waveIndex, nextWave, pickedCards) {
 function draft() {
   setMode('pick');
   choiceLeft = 18;
-  prepareWorkshop();
   const nextWave = currentWavePreview(phase + 1);
   const { options, tip } = draftOffer(phase, nextWave, drafted);
   choiceSet = options;
   const hint = tip ? `<br><small class="draft-tip">${rallyCards[tip[0]].name}: ${tip[1]}</small>` : '';
-  showDialog(`<h2 id="modalTitle">Between waves</h2><p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}${hint}</p><div class="pit-stop">${workshopMarkup()}<section aria-label="Card draft"><div class="workshop-title"><strong>Add a card</strong><span>Auto-pick <span id="autoPick">18</span>s</span></div><div class="choices">${choiceSet.map(key => {
+  showDialog(`<div class="pit-stop"><h2 id="modalTitle">Pick a free card</h2><section aria-label="Card draft">
+    <p class="wave-preview"><strong>Next wave · ${nextWave.title}</strong><br>${nextWave.detail}${hint}</p>
+    <div class="draft-timer">Auto-pick in <span id="autoPick">18</span>s</div>
+    <div class="choices">${choiceSet.map(key => {
     const card = rallyCards[key];
     const recommendation = key === tip?.[0] ? '<small class="draft-recommended">Good for the next wave</small>' : '';
     return `<button class="choice" data-pick="${key}">${cardPortrait(key)}<span><b>${card.name} · ${card.cost} mana</b><small>${card.text}</small>${recommendation}</span></button>`;
-  }).join('')}</div></section></div>`);
+  }).join('')}</div>
+    </section></div>`);
   $('dialog').scrollTop = 0;
-  bindWorkshop();
   document.querySelectorAll('[data-pick]').forEach(button => button.onclick = () => equip(button.dataset.pick));
   noise(930, .22);
 }
@@ -406,6 +407,10 @@ function equip(key) {
   drafted.add(key);
   drawPile.unshift(hand.pop());
   hand.push(key);
+  advanceWave(`${rallyCards[key].name} drawn`);
+}
+
+function advanceWave(reward = '') {
   phase++;
   timeLeft = waves[phase];
   spawnWait = 1;
@@ -415,7 +420,8 @@ function equip(key) {
   setMode('run');
   renderHand();
   hud();
-  say(`${currentWavePreview(phase).title} · ${rallyCards[key].name} drawn`);
+  const title = currentWavePreview(phase).title;
+  say(reward ? `${title} · ${reward}` : title);
 }
 
 const oneTapLandscape = matchMedia('(orientation: landscape) and (max-height: 600px) and (any-pointer: coarse)');
