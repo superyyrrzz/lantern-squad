@@ -29,11 +29,18 @@ function hud() {
   pulse.querySelector('span').textContent = charge > 0 ? `${Math.ceil(charge)}s` : 'Pulse';
   pulse.setAttribute('aria-label', charge > 0 ? `Pulse recharges in ${Math.ceil(charge)} seconds` : 'Cast Pulse');
   const boss = foes.find(foe => foe.kind === 'boss');
+  const status = $('bossStatus');
+  status.hidden = !boss;
+  if (boss) {
+    $('bossHealth').max = boss.max;
+    $('bossHealth').value = Math.max(0, boss.hp);
+    status.toggleAttribute('data-shielded', Boolean(boss.shield));
+    $('bossState').textContent = boss.wind > 0 ? 'Slam incoming' : boss.shield ? 'Shielded' : `${Math.ceil(boss.hp / boss.max * 100)}%`;
+  }
   $('hint').textContent = respawnLeft > 0 ? 'Allies are still fighting'
     : boss?.shield ? 'Break the shield with Pulse'
     : cargo === sparkCapacity ? 'Return for +2 mana'
     : cargo > 0 ? 'Return to the lantern'
-    : boss ? `Mist King ${Math.ceil(boss.hp / boss.max * 100)}%`
     : '';
 }
 

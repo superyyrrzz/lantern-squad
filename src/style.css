@@ -162,6 +162,25 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
 .shop-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
 .shop-footer small{color:#ddd5ff}
 .draft-timer{margin:4px 0 6px;color:#ddd5ff;font-size:11px;text-align:right}
+#bossStatus{position:absolute;top:82px;left:50%;transform:translateX(-50%);width:min(60%,245px);padding:5px 9px;border:1px solid #a098ce88;border-radius:8px;background:#201d43e8;color:#f9e7ff;pointer-events:none}
+#bossStatus[hidden],body:not([data-state=run]) #bossStatus{display:none}
+.boss-label{display:flex;justify-content:space-between;gap:5px;font-size:11px}
+#bossHealth{display:block;appearance:none;width:100%;height:8px;margin-top:4px;border:0;border-radius:9px;overflow:hidden;background:#4e355c;accent-color:#ff8d90}
+#bossHealth::-webkit-progress-bar{background:#4e355c}
+#bossHealth::-webkit-progress-value{background:#ff8d90}
+#bossHealth::-moz-progress-bar{background:#ff8d90}
+#bossStatus[data-shielded] #bossHealth{accent-color:#c3a7ff}
+#bossStatus[data-shielded] #bossHealth::-webkit-progress-value{background:#c3a7ff}
+#bossStatus[data-shielded] #bossHealth::-moz-progress-bar{background:#c3a7ff}
+#bossStatus:not([hidden]) ~ #notice.show{top:max(129px,23%)}
+@media(orientation:portrait) and (any-pointer:coarse){
+  #bossStatus{top:104px}
+  #bossStatus:not([hidden]) ~ #notice.show{top:max(150px,23%)}
+}
+@media(orientation:landscape) and (max-height:600px){
+  #bossStatus{top:47px;left:39%;width:min(45%,245px)}
+  #bossStatus:not([hidden]) ~ #notice.show{top:88px}
+}
 #dialog:has(.pit-stop){width:min(680px,100%)}
 @media(min-width:600px){
   .pit-stop .choice{min-height:48px;padding:5px 8px;gap:7px}
