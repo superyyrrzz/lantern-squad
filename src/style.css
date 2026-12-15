@@ -11,12 +11,16 @@ body:not([data-state=home]) .battlefoot{position:static;margin-bottom:6px}
 .mana-track i{height:10px;border:1px solid #ad99d766;border-radius:3px;background:linear-gradient(90deg,#b9a2ff var(--mana-fill,0%),#352d4d 0)}
 .mana-track i[data-full]{background:#b9a2ff;box-shadow:0 0 6px #ab86ff44}
 .battleStatus{min-width:0;display:grid;gap:4px;justify-items:start}
-#sparkPouch{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #ebbf6c55;border-radius:9px;background:#10272ee8;color:#f7da98}
-#sparkPouch small{font-size:11px;font-weight:750}
-#sparkSlots{display:flex;gap:4px}
-#sparkSlots svg{width:15px;height:18px;color:#9b875f;fill:transparent}
-#sparkSlots svg[data-filled]{color:#ffe6a1;fill:#d39a39;filter:drop-shadow(0 0 3px #ffcb60aa)}
-#sparkPouch[data-full]{border-color:#ffda78;background:#3b3325}
+#sparkPouch{position:absolute;left:0;top:0;pointer-events:none;display:none;padding:2px 5px;border-radius:12px;background:#171633e8;border:1px solid #c9cdf580;box-shadow:0 2px 4px #10112866}
+body[data-state=run] #sparkPouch:not([hidden]){display:block}
+#sparkSlots{display:flex;gap:1px}
+#sparkSlots svg{width:clamp(12px,3.6vmin,17px);height:clamp(12px,3.6vmin,17px);color:#adaecb;fill:#363553}
+#sparkSlots svg[data-filled]{color:#fff5ae;fill:#ffbd24;filter:drop-shadow(0 0 2px #ffbd24)}
+#sparkPouch[data-full]{border-color:#fff5ae;background:#593407;box-shadow:0 0 0 2px #ffb821,0 0 10px #ffca39}
+@media(prefers-reduced-motion:no-preference){
+  #sparkSlots svg[data-filled]{animation:spark-pop .28s ease-out}
+  @keyframes spark-pop{45%{transform:scale(1.55)}}
+}
 .battleStatus #hint{max-width:100%;padding:3px 7px;font-size:11px}
 .battleStatus #hint:empty{display:none}
 #waveSteps{display:flex;gap:4px;margin-top:3px}
