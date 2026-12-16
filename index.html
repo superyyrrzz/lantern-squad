@@ -77163,7 +77163,7 @@ let last=performance.now();function frame(now){const dt=Math.min(.07,Math.max(0,
 const rallyCards = {
   bee: { name: 'Scout Bee', art: '🐝', cost: 2, text: 'Summon a bee. Two bees become a Queen.', play: summonBee },
   frost: { name: 'Frost Nova', art: '❄️', cost: 3, text: 'Freeze nearby enemies for 3s.', play: frostNova },
-  lightning: { name: 'Chain Lightning', art: '⚡', cost: 3, text: 'Hit 5 nearby foes. Double damage if frozen.', play: chainLightning },
+  lightning: { name: 'Chain Lightning', art: '⚡', cost: 3, text: 'Hit 5 nearby foes. Frozen foes go first and take 2× damage.', play: chainLightning },
   heal: { name: 'Healing Rain', art: '💧', cost: 2, text: 'Heal 1 heart and 16% lantern light. Armor your guardian.', play: healingRain },
   guardian: { name: 'Forest Guardian', art: '🐻', cost: 4, text: 'Summon a guardian to intercept nearby foes.', play: () => summonAlly('guardian', 14) },
   wolves: { name: 'Wolf Pack', art: '🐺', cost: 5, text: 'Summon three wolves to attack nearby foes.', play: () => { for (let count = 0; count < 3; count++) summonAlly('wolf', 10) } },
@@ -77469,7 +77469,9 @@ function isFrozen(foe, dt) {
 }
 
 function chainLightning() {
-  const targets = nearest(avatar.position, 5.2).slice(0, 5);
+  const nearby = nearest(avatar.position, 5.2);
+  const targets = nearby.filter(foe => foe.freeze > 0)
+    .concat(nearby.filter(foe => foe.freeze <= 0)).slice(0, 5);
   if (targets.some(foe => foe.freeze > 0)) say('Combo! Shatter');
   ring(avatar.position, '#fff298', 5.2, .32);
   for (const foe of targets) {
