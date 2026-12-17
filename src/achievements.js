@@ -55,6 +55,14 @@ function recordPatrol(win) {
   return newlyEarned;
 }
 
+function nextTrophyHint() {
+  const next = achievements
+    .filter(badge => !earnedTrophies.has(badge))
+    .sort((first, second) => second.value() / second.goal - first.value() / first.goal)[0];
+  if (!next) return '';
+  return `<p class="tip">${next.icon} ${next.name} (${next.value()}/${next.goal}) · ${next.detail}</p>`;
+}
+
 function openTrophies() {
   setMode('trophies');
   showDialog(`<div class="deck-heading"><h2 id="modalTitle">Trophy shelf</h2><button type="button" class="secondary" id="closeTrophies">Back to camp</button></div>
