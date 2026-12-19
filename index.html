@@ -77776,9 +77776,11 @@ function chooseStarter() {
   const options = Object.entries(starterDecks).map(([key, deck]) => {
     const unlocked = deckUnlocked(key);
     const description = unlocked ? deck.description : deck.requirement;
+    const crown = unlocked && patrols.winningDecks.has(key)
+      ? ' <span role="img" aria-label="Defeated the Mist King with this deck">👑</span>' : '';
     return `<button type="button" class="choice starter-choice" data-starter="${key}" ${unlocked ? '' : 'disabled'}>
       ${unlocked ? cardPortrait(deck.opening[0]) : '<span aria-hidden="true">🔒</span>'}
-      <span><b>${deck.name}</b><small>${description}</small></span></button>`;
+      <span><b>${deck.name}${crown}</b><small>${description}</small></span></button>`;
   }).join('');
   showDialog(`<h2 id="modalTitle">Choose a starting deck</h2><p class="landscape-tip">↻ Turn your device sideways for two-thumb controls.</p><div class="choices">${options}</div>
     <button type="button" class="secondary starter-back" id="backFromStarter">Back to camp</button>`);
