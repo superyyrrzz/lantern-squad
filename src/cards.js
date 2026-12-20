@@ -59,7 +59,6 @@ function renderHand() {
     if (button.dataset.card === key && button.dataset.name === shownName) continue;
     button.dataset.card = key;
     button.dataset.name = shownName;
-    button.setAttribute('aria-label', `${shownName}, ${card.cost} mana. ${card.text}`);
     button.innerHTML = `${cardPortrait(key, 'card-art')}<span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
   }
   const deckSize = hand.length + drawPile.length + discardPile.length;
@@ -122,6 +121,16 @@ function closeDeck(opener) {
   opener.focus({ preventScroll: true });
 }
 
+function readyCombo(key) {
+  if (key === 'mirror') key = lastCard;
+  if (key === 'bee' && helpers.some(ally => ally.kind === 'bee')) return 'Queen Bee';
+  if (key === 'fire' && helpers.some(ally => ally.kind === 'egg')) return 'Baby Dragon';
+  if (key === 'heal' && helpers.some(ally => ally.kind === 'guardian' && !ally.armor)) return 'Armored Guardian';
+  if (key === 'lightning' && foes.some(foe => foe.freeze > 0 &&
+    avatar.position.distanceToSquared(foe.obj.position) < lightningRange ** 2)) return 'Shatter';
+  return '';
+}
+
 function renderMana() {
   manaCells.setAttribute('aria-label', `${Math.floor(mana)} of ${manaMax} mana`);
   [...manaCells.children].forEach((cell, index) => {
@@ -131,7 +140,12 @@ function renderMana() {
   });
   [...$('hand').children].forEach((button, slot) => {
     const key = hand[slot];
-    button.dataset.ready = canPlayCard(key);
+    const ready = canPlayCard(key);
+    const combo = ready ? readyCombo(key) : '';
+    button.dataset.ready = ready;
+    button.toggleAttribute('data-combo', Boolean(combo));
+    const label = `${button.dataset.name}, ${rallyCards[key].cost} mana. ${combo ? 'Combo ready: ' + combo + '. ' : ''}${rallyCards[key].text}`;
+    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
     button.setAttribute('aria-disabled', respawnLeft > 0);
   });
   updateCardStatus();
@@ -306,12 +320,13 @@ function isFrozen(foe, dt) {
   return true;
 }
 
+const lightningRange = 5.2;
 function chainLightning() {
-  const nearby = nearest(avatar.position, 5.2);
+  const nearby = nearest(avatar.position, lightningRange);
   const targets = nearby.filter(foe => foe.freeze > 0)
     .concat(nearby.filter(foe => foe.freeze <= 0)).slice(0, 5);
   if (targets.some(foe => foe.freeze > 0)) say('Combo! Shatter');
-  ring(avatar.position, '#fff298', 5.2, .32);
+  ring(avatar.position, '#fff298', lightningRange, .32);
   for (const foe of targets) {
     if (mode !== 'run') break;
     ring(foe.obj.position, '#fff298', .75, .35);

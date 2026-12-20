@@ -111,6 +111,8 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
 #hand button[data-ready=false] .card-art{filter:saturate(.45) brightness(.7)}
 #hand button[aria-pressed=true]{background:#51365e;border-color:#ffe29a;box-shadow:inset 0 0 0 1px #ffe29a,0 0 14px #deb5ff70}
 #hand button[aria-pressed=true] .card-art{filter:none}
+#hand button[data-combo]{border-color:#ffdb68;box-shadow:inset 0 0 0 1px #ffdb68,0 0 9px #ffbd4059}
+#hand button[data-combo] strong{color:#ffe88c}
 .card-art::before,.choice-art{background-image:var(--card-atlas);background-size:500% 200%;background-position:var(--art-x,0%) var(--art-y,0%);background-repeat:no-repeat}
 .card-art{position:absolute;inset:0 0 auto;width:100%;height:38px;line-height:38px;text-align:center;background-color:#51497d;overflow:hidden}
 .card-art::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:1}

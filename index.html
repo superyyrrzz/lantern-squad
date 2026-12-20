@@ -113,6 +113,8 @@ h1 span{color:#ffd05c;text-shadow:0 4px 0 #b75e37,0 7px 0 #211233,0 10px 24px #1
 #hand button[data-ready=false] .card-art{filter:saturate(.45) brightness(.7)}
 #hand button[aria-pressed=true]{background:#51365e;border-color:#ffe29a;box-shadow:inset 0 0 0 1px #ffe29a,0 0 14px #deb5ff70}
 #hand button[aria-pressed=true] .card-art{filter:none}
+#hand button[data-combo]{border-color:#ffdb68;box-shadow:inset 0 0 0 1px #ffdb68,0 0 9px #ffbd4059}
+#hand button[data-combo] strong{color:#ffe88c}
 .card-art::before,.choice-art{background-image:var(--card-atlas);background-size:500% 200%;background-position:var(--art-x,0%) var(--art-y,0%);background-repeat:no-repeat}
 .card-art{position:absolute;inset:0 0 auto;width:100%;height:38px;line-height:38px;text-align:center;background-color:#51497d;overflow:hidden}
 .card-art::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:1}
@@ -77221,7 +77223,6 @@ function renderHand() {
     if (button.dataset.card === key && button.dataset.name === shownName) continue;
     button.dataset.card = key;
     button.dataset.name = shownName;
-    button.setAttribute('aria-label', `${shownName}, ${card.cost} mana. ${card.text}`);
     button.innerHTML = `${cardPortrait(key, 'card-art')}<span class="card-price">${card.cost}</span><strong>${shownName}</strong><small>${card.text}</small>`;
   }
   const deckSize = hand.length + drawPile.length + discardPile.length;
@@ -77284,6 +77285,16 @@ function closeDeck(opener) {
   opener.focus({ preventScroll: true });
 }
 
+function readyCombo(key) {
+  if (key === 'mirror') key = lastCard;
+  if (key === 'bee' && helpers.some(ally => ally.kind === 'bee')) return 'Queen Bee';
+  if (key === 'fire' && helpers.some(ally => ally.kind === 'egg')) return 'Baby Dragon';
+  if (key === 'heal' && helpers.some(ally => ally.kind === 'guardian' && !ally.armor)) return 'Armored Guardian';
+  if (key === 'lightning' && foes.some(foe => foe.freeze > 0 &&
+    avatar.position.distanceToSquared(foe.obj.position) < lightningRange ** 2)) return 'Shatter';
+  return '';
+}
+
 function renderMana() {
   manaCells.setAttribute('aria-label', `${Math.floor(mana)} of ${manaMax} mana`);
   [...manaCells.children].forEach((cell, index) => {
@@ -77293,7 +77304,12 @@ function renderMana() {
   });
   [...$('hand').children].forEach((button, slot) => {
     const key = hand[slot];
-    button.dataset.ready = canPlayCard(key);
+    const ready = canPlayCard(key);
+    const combo = ready ? readyCombo(key) : '';
+    button.dataset.ready = ready;
+    button.toggleAttribute('data-combo', Boolean(combo));
+    const label = `${button.dataset.name}, ${rallyCards[key].cost} mana. ${combo ? 'Combo ready: ' + combo + '. ' : ''}${rallyCards[key].text}`;
+    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
     button.setAttribute('aria-disabled', respawnLeft > 0);
   });
   updateCardStatus();
@@ -77468,12 +77484,13 @@ function isFrozen(foe, dt) {
   return true;
 }
 
+const lightningRange = 5.2;
 function chainLightning() {
-  const nearby = nearest(avatar.position, 5.2);
+  const nearby = nearest(avatar.position, lightningRange);
   const targets = nearby.filter(foe => foe.freeze > 0)
     .concat(nearby.filter(foe => foe.freeze <= 0)).slice(0, 5);
   if (targets.some(foe => foe.freeze > 0)) say('Combo! Shatter');
-  ring(avatar.position, '#fff298', 5.2, .32);
+  ring(avatar.position, '#fff298', lightningRange, .32);
   for (const foe of targets) {
     if (mode !== 'run') break;
     ring(foe.obj.position, '#fff298', .75, .35);
